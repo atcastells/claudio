@@ -2,6 +2,8 @@
 # subagent-report-check: sends a verifier/reviewer/implementer report back when
 # it lacks its header or an IMPORTANT finding lacks its demonstration.
 # Playbook rule: an Important finding carries how to demonstrate the failure.
+# The verifier report also needs 'Evidence: <paths> | none (<why>)': none, n/a
+# or - without a parenthesized, non-empty reason is sent back (other agents: no).
 # Two events. PreToolUse on SubagentHandback checks tool_input.message before
 # the report leaves; it blocks at most once per agent (marker file
 # ${TMPDIR:-/tmp}/claudio-report-<agent_id>; no agent_id, or one not matching [A-Za-z0-9_-]+, = never blocks).
@@ -80,8 +82,36 @@ if [ "$agent" = integrator ]; then
       for k in task kind result data regen evidence; do
         printf '%s\n' "$front" | grep -qE "^$k:[[:space:]]*[^[:space:]]" || problems+=("the artifact's frontmatter lacks '$k:'")
       done
+      # The main session reads frontmatter and summary only: the summary must
+      # exist and fit in 15 lines
+      sum=$(awk 'BEGIN { fm = 0 } NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { fm = 0; next } fm { next }
+          /^## Summary[[:space:]]*$/ { in_s = 1; found = 1; next } in_s && /^## / { in_s = 0 }
+          in_s && /[^[:space:]]/ && !/^<!--/ { n++ } END { print (found ? n + 0 : -1) }' "$cwd/$apath")
+      if [ "$sum" = -1 ] || [ "$sum" = 0 ]; then
+        problems+=("the artifact has no '## Summary' with content: the main session reads only the frontmatter and that summary")
+      elif [ "$sum" -gt 15 ]; then
+        problems+=("the artifact's '## Summary' has $sum lines, at most 15: keep the decision and its evidence there, move the rest to '## Detail'")
+      fi
+      # Review findings it cites must be on disk (reviewers cannot write them)
+      slug=$(printf '%s' "$apath" | cut -d/ -f2)
+      if { printf '%s\n' "$report"; cat "$cwd/$apath"; } 2>/dev/null | grep -qaF 'review/findings.md' \
+         && [ ! -f "$cwd/.sdlc/$slug/review/findings.md" ]; then
+        problems+=("the artifact cites review/findings.md but .sdlc/$slug/review/findings.md does not exist: write the reviewers' findings there (one section per pass, each with its demonstration)")
+      fi
     fi
   fi
+fi
+if [ "$agent" = verifier ]; then
+  ev=$(printf '%s\n' "$report" | sed -nE 's/^[[:space:]]*Evidence:[[:space:]]*(.*)$/\1/p' | head -n 1 | tr '[:upper:]' '[:lower:]')
+  ev=${ev%"${ev##*[![:space:]]}"}
+  # none / n/a / - are accepted only with a non-empty parenthesized reason
+  case "$ev" in
+    "") evok=false ;;
+    "none"|"n/a"|"-"|"none"[!a-z]*|"n/a"[!a-z]*|"-"[[:space:]]*)
+      if printf '%s' "$ev" | grep -qE '^(none|n/a|-)[[:space:]]*\([^)]*[^[:space:])][^)]*\)$'; then evok=true; else evok=false; fi ;;
+    *) evok=true ;;
+  esac
+  [ "$evok" = true ] || problems+=("no valid 'Evidence: <paths> | none (<why>)' line (paths of the proof saved in .sdlc/<slug>/evidence/, or none with a parenthesized reason)")
 fi
 missing=$(printf '%s\n' "$report" | grep -aF '[IMPORTANT]' | grep -avF 'demonstration:')
 [ -n "$missing" ] && problems+=("[IMPORTANT] without 'demonstration:':

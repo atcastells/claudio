@@ -1,0 +1,11 @@
+{
+  "name": "supervisor-notice: weekly notice from flagged sessions",
+  "kind": "hook",
+  "script": "evals/scripts/supervisor-notice-test.sh",
+  "args": [
+    "{root}/hooks"
+  ],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "trust-ladder 3.12.0"
+}

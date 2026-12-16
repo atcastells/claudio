@@ -15,11 +15,13 @@ produced, who approved it.
                implementer; no personal or sensitive business data
   actuals.jsonl  estimated vs measured minutes and tokens per task, appended
                by the task-actuals hook; calibrates estimates, not people
+  evidence/    screenshots, traces and outputs that prove the change;
+               git-ignored, fictitious data only
   review.md    validation findings, for the PR               -> code owner approves
   incident.md  only if something failed in production        -> service owner
 ```
 
-`<slug>` in kebab-case, one per task. Always committed — they are part of the
+`<slug>` in kebab-case, one per task. Always committed, except `evidence/` and `work/` — they are part of the
 code, not private notes.
 
 Templates and details: the global `sdlc` skill. To fill an intent question by

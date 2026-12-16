@@ -1,0 +1,1 @@
+{"name": "agents with LSP say 'LSP first' before their first section; the brief opens with ## Symbols; the integrator puts it first in nested prompts", "kind": "hook", "script": "evals/scripts/lsp-first-test.sh", "args": ["{root}"], "expect_exit": 0, "contains": "all passed", "origin": "ASTRA transcripts 2026-11-21: 1 LSP call in 38 subagent sessions (claudio-3-10-2)"}

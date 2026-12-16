@@ -1,0 +1,1 @@
+{"name": "verifier: mutation testing on the diff, survivors are findings", "kind": "file_contains", "file": "{root}/agents/verifier.md", "contains": "Mutation testing on the diff only", "origin": "claudio-3-10-0"}

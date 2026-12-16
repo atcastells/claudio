@@ -1,0 +1,9 @@
+{
+  "name": "raise-correction orders the layers from design down to a written rule",
+  "kind": "hook",
+  "script": "evals/scripts/raise-correction-order-test.sh",
+  "args": ["{root}/skills/raise-correction/SKILL.md"],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "trust-ladder 3.12.0: a correction left in prose is one the agent can ignore"
+}

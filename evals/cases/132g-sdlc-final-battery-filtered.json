@@ -1,0 +1,1 @@
+{"name": "sdlc: after fixes, only the failed cases; the whole battery once at the close", "kind": "file_contains", "file": "{root}/skills/sdlc/SKILL.md", "contains": "rerun only the failed cases", "origin": "ASTRA transcripts 2026-11-20 (claudio-3-10-1)"}

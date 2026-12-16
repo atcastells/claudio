@@ -1,0 +1,7 @@
+{
+  "name": "verify-app template ships its feature map",
+  "kind": "file_contains",
+  "file": "{root}/skills/repo-setup/templates/verify-app/feature-map.md",
+  "contains": "| Feature | How to reach it",
+  "origin": "trust-ladder 3.12.0"
+}

@@ -1,0 +1,1 @@
+{"name": "/tests-prune <dir> typed by the developer lets test-guard pass assertion removals under <dir> only, 4 h, this session", "kind": "hook", "script": "evals/scripts/tests-prune-test.sh", "args": ["{root}/hooks"], "expect_exit": 0, "contains": "all passed", "origin": "claudio-3-10-0"}

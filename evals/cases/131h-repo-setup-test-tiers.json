@@ -1,0 +1,1 @@
+{"name": "repo CLAUDE.md template declares the four test tiers", "kind": "file_contains", "file": "{root}/skills/repo-setup/templates/CLAUDE.md", "contains": "<module tests> # L2", "origin": "claudio-3-10-0"}

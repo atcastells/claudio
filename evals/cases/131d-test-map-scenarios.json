@@ -1,0 +1,1 @@
+{"name": "test-map: tests per module, biggest first, over_budget flag", "kind": "hook", "script": "evals/scripts/test-map-test.sh", "args": ["{root}/hooks/lib/test-map.sh"], "expect_exit": 0, "contains": "all passed", "origin": "claudio-3-10-0"}

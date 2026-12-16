@@ -6,8 +6,11 @@
 
 ```bash
 <build>       # <what output means it is fine; how long it takes>
-<test>        # <how many tests; what is normal>
-<one test>    # <one test or file: use it while iterating; the suite once, at the end>
+<check>        # L0 after each edit: compile tests / typecheck; <time>
+<one test>     # L1 while iterating: one test or file; <time>
+<module tests> # L2 when a task closes: the crate or package you touched; <time>
+<test>         # L3 once per wave and before the PR: whole suite; <how many tests, time>
+<slow tests>   # only when the change touches that area: e2e, UI; <time> (omit if none)
 <lint>        # <>
 <start>       # <>
 ```
@@ -23,7 +26,9 @@
 - Tests are mandatory for business logic. Before proposing a commit: `<test>`
   and `<lint>`.
 - Keep test output in a file (`2>&1 | tee`) and read it from there; do not
-  run a test again if nothing changed.
+  run a test again if nothing changed. Run the narrowest tier that answers.
+- At most 3 new tests per task, one per behavior: error variants in one table
+  test, round-trips in one property test.
 
 ## Security
 
@@ -42,4 +47,5 @@
 
 ## What Claude gets wrong
 
-<Empty at first. When Claude repeats a mistake twice, it goes here.>
+<Empty at first. When Claude repeats a mistake, `/raise-correction` looks for a
+type, lint rule, test or hook that stops it; it goes here only if none can.>

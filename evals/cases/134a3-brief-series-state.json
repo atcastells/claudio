@@ -1,0 +1,7 @@
+{
+  "name": "brief template has a state: line",
+  "kind": "file_contains",
+  "file": "{root}/skills/sdlc/templates/brief.md",
+  "contains": "state: .sdlc/<slug>/work/state-<series>.md",
+  "origin": "ASTRA thread T138 2026-11-24: 4 prior artifacts read as state, 93k context before the first edit (integrator-warm-start)"
+}

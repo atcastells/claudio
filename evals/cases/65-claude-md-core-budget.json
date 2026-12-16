@@ -1,1 +1,1 @@
-{"name": "core CLAUDE.md <= 75 lines (resent every turn)", "kind": "max_lines", "file": "{root}/global/CLAUDE.md", "max": 75, "repo_only": true}
+{"name": "core CLAUDE.md <= 80 lines (resent every turn; leaves 35 for the profile under 116)", "kind": "max_lines", "file": "{root}/global/CLAUDE.md", "max": 80, "repo_only": true}

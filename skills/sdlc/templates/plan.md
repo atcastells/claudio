@@ -29,6 +29,10 @@ starts its Task cell with `seam:` and says why.
 |---|------|-------|---------------------|--------------------|---------|---------|-----|--------|
 | T1 | | | | R1 | main | — | 5m/500k | pending |
 
+*Test that proves it* names the task's new tests: **at most 3**, one per
+behavior of the spec. More needs a reason in the same cell (`4: <why>`).
+Error variants go in one table test, round-trips in one property test.
+
 Keep *Status* the last column: the `plan-resume` hook reads the last cell.
 Update it with Edit, not a shell command, and move a `main` task to
 `in progress` before `done`: that is when `task-actuals` starts its clock.
@@ -52,7 +56,8 @@ it is the only place `task-actuals` takes a main task's cause from.
 |------|---------------------|---------|-------------|
 | 1 | T1, T2 | 5m | check `git diff --stat` |
 
-Tasks in one wave have no pending dependency and disjoint Files. Launch a
+Tasks in one wave have no pending dependency and disjoint Files; when two
+must share a file, mark it `(shared)` in both Files cells. Launch a
 wave's subagents in one message; after each wave, check `git diff --stat`
 against the listed Files.
 
@@ -68,6 +73,10 @@ against the listed Files.
 
 TDD for business logic: a red test before implementing.
 If a test fails: fix the code, not the test.
+Tiers (commands in the repo's `CLAUDE.md`): L0 check after each edit, L1
+filtered while iterating, L2 the module's suite when a task closes, L3 the
+whole suite once per wave (main) and before the PR; `slow` only when the
+change touches that area.
 
 - **Unit**: <what they cover>
 - **Integration**: <what they cover>

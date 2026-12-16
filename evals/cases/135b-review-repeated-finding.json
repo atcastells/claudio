@@ -1,0 +1,7 @@
+{
+  "name": "review policy: a repeated finding names the layer that should stop it",
+  "kind": "file_contains",
+  "file": "{root}/skills/sdlc/templates/REVIEW.md",
+  "contains": "**Repeated finding**",
+  "origin": "trust-ladder 3.12.0"
+}

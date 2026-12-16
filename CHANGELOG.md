@@ -5,6 +5,405 @@ that the migration alone does not fix. **MINOR**: adds rules, skills or project
 files (ships `migrations/<version>.md` if it touches projects). **PATCH**:
 fixes with no change in expected behavior.
 
+## 3.12.0 — 2026-12-16
+
+Trust before parallel: repeated corrections become barriers and verification
+leaves proof. From Lauren Tan's talk "All Code Is Slop (Except Mine)". Slug
+`.sdlc/trust-ladder/`. Run `./install.sh`, then `/repo-setup upgrade` in each
+repo (`migrations/3.12.0.md`).
+
+- **`/raise-correction`**: takes a correction that came back to the strongest
+  layer that can stop it (design, static analysis, test, hook, written rule),
+  stops new cases first and leaves the cleanup as its own task. The `CLAUDE.md`
+  template, `/rules`, `REVIEW.md` and the supervisor point to it (135a, 135b).
+- **`supervisor-notice`** (SessionStart): flagged sessions in the last 7 days
+  and no supervisor report in 7 days: proposes `/claudio-stats report`, at most
+  once a week. 561 sessions were stored with no proposal ever written (135c).
+- **`verify-app`**: skill and feature map templates for repos with an app;
+  `check.sh` warns when they are missing (135d).
+- **Verifier evidence**: proof in `.sdlc/<slug>/evidence/` (git-ignored) and an
+  `Evidence:` line; `subagent-report-check` sends back a report without it, or
+  with `none` and no reason (135e).
+- **`check-on-edit`**: optional types or lint after each edit, with a time
+  limit. A repo declares it in its own `.claude/settings.json`: a global hook
+  would run commands read from any cloned repo (135f).
+
+## 3.11.0 — 2026-11-24
+
+Integrators of a series start warm, and symbol-grep leaves unindexed copies
+alone. From one ASTRA integrator (a step increment) that reached 93k of
+context before its first edit by reading four prior artifacts as state, and
+spent three calls on a blocked grep in a code copy under `.sdlc/`. Slug
+`.sdlc/integrator-warm-start/`. `./install.sh` is enough; projects need nothing.
+
+- **Series state file**: a series of tasks on one step shares
+  `.sdlc/<slug>/work/state-<series>.md` (at most 40 lines: switches, commands,
+  starting figures, rules in force, open defects). The brief names it with a
+  `state:` line; the integrator reads it instead of prior artifacts and
+  rewrites it whole before reporting (`integrator.md`, orchestrate skill,
+  brief template; cases 134a, 134a2, 134a3).
+- **orchestrator-guard**: blocks launching an integrator whose prompt, or the
+  brief it cites, names 3 or more other tasks' `work/T<n>` artifacts and no
+  `state-*.md`. T0 passes (case 134c).
+- **symbol-grep**: a search under `.sdlc/` passes (Grep path, a leading `cd`,
+  a word of the command, or the cwd): copies there are in neither LSP nor
+  `tags`. Searches in `crates/` are still blocked (case 132c, base set).
+
+## 3.10.3 — 2026-11-23
+
+Adoption fixes from 15 ASTRA sessions (388 subagents). Slug
+`.sdlc/claudio-3-10-3/`. `./install.sh` is enough; projects need nothing.
+
+- **`test-gate` blocks an identical rerun**: 0 blocks and 3 notes against 86
+  reruns with nothing edited. The logs went to `.sdlc/<slug>/review/*.log`
+  inside the repo, untracked, so every run changed the fingerprinted tree.
+  The fingerprint now leaves out `.sdlc/` and `*.log`, the key ignores the log
+  path, and the same command on the same tree is a block (exit 2) by default;
+  `CLAUDIO_TEST_GATE=warn` keeps it a note. `CLAUDIO_FLAKY=1` is unchanged.
+- **Install verification**: the failures were 3.10.1's five real ones; 3.10.2
+  verified green, which said nothing. The first session after a green install
+  now names the version once.
+- **`symbol-grep` false positives**: a plain word (`step`, `anchor`, `mena`),
+  with `\b`, `-w` or in `tags`, and a keyword alone (`^fn \|^struct `) pass;
+  identifier shapes, definitions, `\.x`, `::x` and `Kind::Ore` block. The
+  identical search is blocked again instead of passing the second time;
+  `CLAUDIO_GREP_OK=1 <search>` always passes.
+- **Agents and brief**: Rust, GDScript and proto names through LSP or
+  `rg '^Name\t' tags`; grep, as the tool or in Bash, for free text.
+- **`/tests-prune` reaches the main session**: new SessionStart hook
+  `test-budget-notice` (lib `test-budget.sh`): once a day per repo, every
+  module over 300 tests or +20% in a week, with `/tests-prune <module>`.
+  The supervisor uses the same lib. `CLAUDIO_TEST_BUDGET=off` silences it.
+- Evals 133c, 133d; 110c, 131b, 132c, 133a and 133b extended.
+
+## 3.10.2 — 2026-11-21
+
+LSP first, and the 3.10.1 install verification on macOS. Slug
+`.sdlc/claudio-3-10-2/`. `./install.sh` is enough; projects need nothing.
+
+- **`symbol-grep` reads each alternative**: on 2026-11-21 it blocked 2 of ~135
+  symbol greps in `.rs`/`.gd`. Now `a\|b`, `(a|b)` and `fn (a|b)_x` are split
+  and any symbol alternative counts (32 went through); `static func`,
+  `pub(crate) async fn`, `macro_rules!` and `fn name(` are definitions (4);
+  a short lowercase name (`label`, `cost`) counts as a word (`\bcost\b`, `-w`,
+  `\.label`, `::label`) or when the repo's `tags` defines it, never bare (12).
+  Test-name prefixes (`fn test_`), keywords and greps over a command's output
+  (`cargo test | grep`) pass. The message names the symbol.
+- **LSP first in every agent**: implementer, verifier, reviewer, scout and
+  integrator open with a "Symbols: LSP first" paragraph, before any section;
+  the integrator puts it first in every nested prompt, and `## Symbols` is the
+  brief's first section. Measured: 1 LSP call in 38 subagent sessions.
+- **`test-map` on macOS**: BSD awk rejects a multi-line `-v` ("newline in
+  string"); the manifest list goes through `ENVIRON`. A repo with one test file
+  mapped it to `.` (`grep -c` prints no name for one file): `grep -cH`.
+  `bsd-compat` runs `test-map` under the one-true-awk when it is there.
+- **CLAUDE.md budget**: 3.10.0 took the core to 85 lines, so core + profile
+  reached 120 (max 116; the organization profile caps it at 110). Core trimmed to
+  75 lines with the same rules, 110 with that profile; its budget is now 80
+  (case 65). Case 131c read `global/CLAUDE.md`, which does not
+  exist once installed: it reads `~/.claude/CLAUDE.md` there.
+- **`orchestrator-guard` eval on macOS**: the hook was right; the test built
+  `"{\"file_path\":…,\"limit\":200}"` inside `"$(…)"`, which macOS bash 3.2
+  brace-expands at the comma, so the payload came out empty. Built with
+  `jq -nc` now; `bsd-compat` flags that form in every eval script.
+- Evals 133a, 133b; 131d and 132b extended.
+
+## 3.10.1 — 2026-11-20
+
+Fixes from the review of today's ASTRA transcripts on 3.10.0. Slug
+`.sdlc/claudio-3-10-1/`. `./install.sh` is enough; projects need nothing.
+
+- **`test-gate` on macOS**: the log lookup used `sed -n 's/…/p; t; s/…/p'`,
+  which BSD sed rejects ("undefined label", 41 times in one session). Two
+  plain seds now. New eval `bsd-compat` flags an empty-label sed branch,
+  `sort -V` and suffix-less `sed -i` in every installed script (red on 3.10.0).
+- **A search is not a test run**: `grep -i 'test'`, `rg "import pytest"` and
+  any command whose first step is grep/rg/ag/ack/git grep no longer count in
+  `test-gate` or in Claudio Stats (`hooks/lib/cmd.sh`, shared).
+- **One integrator, one piece of work**: `integrador_duplicado` counts a
+  relaunch only when tag and description match; the orchestrate skill asks
+  for a description naming the work (other work, other description).
+- **LSP before grep**: new `symbol-grep` hook (PreToolUse Grep and Bash)
+  blocks, once, a grep for one identifier or a definition scoped to `.rs` or
+  `.gd`, pointing to LSP or the `tags` index; the same search by the same
+  agent passes the second time (`CLAUDIO_SYMBOL_GREP=allow` turns it off).
+  The brief template gets a `## Symbols` line, which the integrator copies
+  into nested prompts. Measured: 0 LSP calls against 707 greps.
+- **Hook false positives**: `orchestrator-guard` lets the main session run
+  `cd <dir> && git …`, `git --no-pager`/`-P`, read-only git with
+  `2>/dev/null` or `2>&1`, and `git grep` (also `--no-index`; not `-O`);
+  `git checkout -b` and `git switch -c` ask the developer instead of being
+  blocked. `production-gate` lets a command that only reads or searches pass,
+  whatever words its pattern holds (`rg "publish" config/prod.toml`).
+- **Twice the estimate**: a tuning task past 2x its `est` stops
+  (`needs-decision` for the integrator, `blocked` for the implementer) with
+  what it reached and a new estimate. After fixes, the final battery reruns
+  only the failed cases and their module; the whole battery once more at the
+  close (sdlc Stage 4, verifier).
+- Evals 10c–10e, 132a–132h.
+
+## 3.10.0 — 2026-11-20
+
+A scalable test strategy for every project: fewer, better tests, run at the
+narrowest tier that answers, with what they catch measured instead of how
+many there are. Slug `.sdlc/claudio-3-10-0/` (plan in the project files).
+`./install.sh`, then `/repo-setup upgrade` in each repo (migration 3.10.0).
+
+Why: Claudio Stats over 521 sessions showed 62% of test runs repeated with
+nothing changed and 52% running the whole suite, with those rules already
+written in the agents; test-file edits tripled from October to November, and
+one ASTRA crate holds 697 tests.
+
+- **Test budget**: at most 3 new tests per task, one per behavior of the
+  spec; error variants in one table test, round-trips in one property test.
+  In `global/CLAUDE.md`, the plan template (Test cell), `implementer` and
+  `integrator` (report `New tests:`), and `REVIEW.md` (conformance: a
+  requirement with no test is Important, repeated tests a Nit).
+- **Four tiers per repo**: L0 check, L1 filtered, L2 module, L3 whole suite
+  once per wave, plus `slow`. `repo-setup` fills and times them; the
+  implementer closes a task with L2.
+- **`test-gate` hook** (PreToolUse Bash): notes a rerun with the same command
+  and the same working tree (git status, diff and untracked files) naming the
+  earlier log, the whole suite from a subagent other than the verifier, and
+  test output to no file (moved here from `bash-habits`, now before the run).
+  Notes only; `CLAUDIO_TEST_GATE=block` makes them blocks, `off` silences it.
+  `CLAUDIO_FLAKY=1 <command>` passes one rerun.
+- **Visibility**: `session-stats` counts `tests_added` (test definitions
+  added by edits, counts only) and flags `muchos_tests_nuevos` (> 15 in a
+  session); a package filter (`-p`, `--package`, `--lib`, `--test`, `-- <name>`)
+  no longer counts as a whole-suite run, so run `/claudio-stats backfill` to
+  compare old and new sessions on the same definition. New
+  `hooks/lib/test-map.sh` and `/claudio-stats tests [repo]`: tests per module
+  without running them, `over_budget` above 300; the supervisor proposes a
+  prune for those modules.
+- **Verifier**: mutation testing on the diff when the tool is installed
+  (`cargo mutants --in-diff`, Stryker, mutmut; 10 min cap; survivors are
+  findings, never a red verdict on their own), and spec requirements with no
+  test.
+- **`/tests-prune <module dir>`** (new skill): baseline of tests, L2 time and
+  mutation score; merge into tables and properties; kept only if no mutant
+  survives that the baseline killed. Typed by the developer, it lets
+  `test-guard` pass removed or merged assertions under that directory for
+  4 hours (skips and commented-out tests stay blocked).
+- Core `CLAUDE.md` budget 81 → 85 lines. Evals 131a–131j.
+
+## 3.9.0 — 2026-11-20
+
+Claudio supervises its own sessions. Slug `.sdlc/claudio-supervisor/`.
+`./install.sh` is enough; projects need nothing.
+
+- **Session statistics**: the new `session-stats` hook (Stop and SessionEnd,
+  in the background, never blocks) keeps one row per session in
+  `~/.claude/workflow/stats/sessions.jsonl`: active time (main and
+  subagents), cost (Claude Code's own figure, else a token estimate), tokens,
+  test runs, red runs, full-suite runs, reruns with no edit, red streaks,
+  greps against LSP calls, integrator launches and the main session's code
+  edits in Orchestrate mode, a task type and flags. Metadata only: no
+  prompt, code, command or tool output is stored.
+- **`supervisor` agent and `/claudio-stats`**: weekly figures, a report that
+  looks into the costliest flagged sessions and appends dated proposals to
+  `proposals.jsonl`; `backfill` loads past sessions, `export <dir>` mirrors
+  `sessions.csv` and `proposals.csv` to a folder for a shared spreadsheet.
+- Eval 129a.
+
+## 3.8.1 — 2026-11-19
+
+Fixes from the ASTRA VIS-EST-002 session on 3.7.0. Slug `.sdlc/claudio-3-8-1/`.
+`./install.sh` is enough.
+
+- **One integrator per task**: the guard blocks a main-session `SendMessage`
+  whose tag names another plan row than the one that agent ran (read from
+  its actuals row). The T0 integrator had been continued for the plan and
+  for T12: one row with 45 min and 7.1M tokens, T12 never closed. A
+  `needs-decision` is still answered on the same agent.
+- **Active time in actuals**: a wait of over 5 min before a new prompt
+  (an agent continued after the developer replied) is not counted; long
+  tool runs still are.
+- **Symbols through tags or LSP**: `bash-habits` reminds an agent once when
+  it greps an identifier in a repo with a `./tags` index (config, docs and
+  piped greps are left alone). `repo-setup` `check.sh` warns when
+  `CLAUDE.md` names LSP for a Rust repo and no rust-analyzer LSP plugin and
+  binary are there, and when it names a missing `tags` file. In the session,
+  26 agents made 0 LSP calls and 0 tags lookups against ~150 greps.
+
+## 3.8.0 — 2026-11-19
+
+Module CLAUDE.md files, asked by the developer. Slug `.sdlc/claudio-3-8-0/`.
+`./install.sh` is enough; `/repo-setup` audits now warn about what is missing.
+
+- **Global rule**: a rule for one module only goes in that module's own
+  `CLAUDE.md` (at most 30 lines, `AGENTS.md` symlinked to it, linked from the
+  root one); it is written when the rule is learned and updated when a task
+  touching the module closes. Core budget 75 -> 81 lines, installed 110 -> 116.
+- **orchestrate**: lasting repo knowledge goes to the `CLAUDE.md` of the module
+  it applies to (the root one only when repo-wide), edited by the integrator
+  without asking first.
+- **sdlc**: before the PR, update the module `CLAUDE.md` of each module the
+  change touched (skill budget 160 -> 162).
+- **repo-setup**: `check.sh` warns about module `CLAUDE.md` files over 30 lines
+  and about a missing or non-symlink `AGENTS.md` next to each `CLAUDE.md`;
+  the skill creates them with `ln -s CLAUDE.md AGENTS.md`.
+
+## 3.7.0 — 2026-11-19
+
+From the profile of the ASTRA sessions (13-19 Nov). Slug `.sdlc/claudio-3-7-0/`.
+`./install.sh` is enough; a project opts in to `## Agent defaults` in its own
+`CLAUDE.md` (no migration).
+
+- **Agents can use LSP**: scout, implementer, integrator, reviewer and
+  verifier list `LSP` in `tools`; symbols are looked up with LSP or the tags
+  index the repo's `CLAUDE.md` names, before `grep`.
+- **Repo agent defaults**: the integrator applies the `## Agent defaults`
+  section of the repo's `CLAUDE.md` to the task and every agent it launches;
+  the brief template states only the exceptions.
+- **Read-only build dir**: while another task builds or measures, read-only
+  agents get `CARGO_TARGET_DIR="$TMPDIR/claudio-target-ro"`, never the
+  workspace `target/`.
+- **`bash-habits` hook** (PostToolUse, Bash): a reminder, never a block, when
+  a test run keeps its output in no file and when a python/perl/ruby script
+  rewrites a non-temp file.
+
+## 3.6.3 — 2026-11-19
+
+Fixes from the first session on 3.6.2 (ASTRA VIS-EST-001). Slug
+`.sdlc/claudio-3-6-3/`. `./install.sh` is enough.
+
+- **Images are read freely**: the main session's Read guard lets PNG, JPG,
+  GIF, WebP and BMP through whole, also under `review/shots/`; text under
+  `review/` and `work/` keeps the `limit` 40.
+- **Main launches only `integrator` and `scout`**: the guard blocks a
+  verifier, reviewer or untyped agent from the main session; review rows
+  go to the integrator, which writes their findings.
+- **Plan rows close for any agent**: at SubagentStop a plan row run by an
+  agent other than the integrator takes the report's `RESULT:` line, or
+  `done` when it has none. A `needs-decision` is answered by continuing the
+  integrator with `SendMessage`, so the row closes.
+- **Guard**: metacharacters inside quotes are text (`grep -E "(a|b)"`,
+  `grep 'x|y'`); `$` and backticks inside double quotes stay blocked, an
+  unterminated quote blocks. `cut` joins the allowed filters.
+
+## 3.6.2 — 2026-11-19
+
+Orchestrate after the second ASTRA session on 3.6.0 (natural-volume-registry):
+plan rows left `pending`, whole artifacts read by the main session, and 1.1M
+Fable output tokens spent writing the spec and briefs. Slug
+`.sdlc/claudio-3-6-2/`. `./install.sh` is enough.
+
+- **Plan Status by hook**: `task-actuals` sets a delegated row to
+  `in progress` when the main session launches it with an approved plan
+  (new PreToolUse `Agent|Task` entry) and to the artifact's `result`
+  (`done`, `blocked`, `needs-decision`) at the integrator's SubagentStop.
+  Main rows, nested tags (`T5a`) and a `done` row relaunched are left alone.
+- **Summary required**: `subagent-report-check` sends an integrator back
+  once when its artifact has no `## Summary` or one over 15 lines.
+- **Read guard**: in Orchestrate mode the main session reads integrator
+  artifacts (not briefs), `review/` output and files outside `.sdlc/` only
+  with `limit` 40 at most (`Read` added to the guard's matcher). The rest of
+  the chain and `~/.claude` are read freely.
+- **Main decides, the integrator writes**: the main session lists its
+  decisions in a brief; a `T0` with a *Spec draft* section writes or amends
+  `spec.md` and the plan prose. New `templates/brief.md`, at most 20 lines.
+
+## 3.6.1 — 2026-11-19
+
+Fixes from the first sessions on 3.6.0 (ASTRA AST-ESP-002 in Orchestrate,
+EIC front in Spec mode). Slug `.sdlc/claudio-3-6-1/`. `./install.sh` is
+enough.
+
+- **Haiku 5.5 has a price** in `task-actuals` ($0.10 / $0.50, cache read
+  $0.01 per M): scout rows, and the integrator's `cost` that adds them, no
+  longer come out as `usd_min: null`.
+- **Main rows when the plan is edited from Bash**: `task-actuals` also runs
+  on PostToolUse Bash and measures the plan's main rows when the command
+  names `.sdlc/<slug>/plan.md`, or names `plan.md` from inside the chain
+  (a `python3` or `sed -i` edit of the Status). Before, those tasks had no
+  row or a 0-minute one.
+- **Estimates from data in every mode**: `calibrate.sh` ends with one
+  `est=` line per runner, from the median actual it says to use; the
+  starting table is no longer what gets copied into tags.
+- **Guard**: `git ls-tree` and `git cat-file -p/-t/-s/-e` are read-only
+  git; a `$` that closes a quoted regex (`grep -e "\.png$"`) or stands
+  alone no longer blocks a read chain. `$VAR`, `${...}` and `$(...)` stay
+  blocked.
+- **T0 for a spec**: the integrator returns every fact the spec needs as a
+  line with its file:line, grouped by the spec's sections; the main session
+  drafts from that summary and asks a follow-up `T0` for a gap instead of
+  reading the sources.
+
+## 3.6.0 — 2026-11-19
+
+Orchestrate mode after its first session with Fable 5.2 as the main
+session (3.5.0, chain and session in the same repo). Slug
+`.sdlc/claudio-3-5-1/`. No project files change: `./install.sh` is enough.
+
+- **Read-only git in the main session**: `orchestrator-guard` also allows
+  `ls-files`, `rev-parse`, `merge-base` and `git branch` in list form (a bare
+  name, `-d/-D/-m/-c` or upstream options stay blocked). Reads can be joined
+  with `;`, `&&`, `||` and piped into `head`, `tail`, `wc`, `sort`, `uniq` or
+  `grep`; substitution, redirection, subshells and `&` stay blocked, and
+  `git add/commit/push` must still run alone.
+- **No delegation on a draft plan**: the guard now also sees `Agent`; a plan
+  row tagged `T1` or later is blocked while `plan.md` says draft. `T0`, the
+  pre-plan inspection, passes.
+- **Plan-stage reading**: prior chains and design docs are read in `T0`, not
+  by the main session.
+- **Escalation**: `integrator.md` gains *Escalate*, the cases where it stops
+  as `needs-decision` instead of deciding (two readings of the spec, an
+  unranked trade-off, a fix outside Files or layer, two competing causes, a
+  disputed finding, security, data-loss or irreversibility risk). The main
+  session decides them and never sends them back unanswered.
+- **No advisor in the main session**: the mode notice and the skill say not
+  to call it (a server tool, hooks cannot block it) and to ask for
+  `/advisor off`.
+- **Nested estimates from data**: the integrator takes `est` from the
+  runner's median actual (brief or `calibrate.sh`). The old fixed 3m/400k
+  ran 3–5x above the real cost and flagged every row.
+- **`usd_min` on main rows** (`task-actuals`), with the same price table as
+  subagents: the main session is the most expensive model.
+- **test-guard**: removing an exact duplicate assertion passes; Rust
+  `assert_eq!`/`assert_ne!` (`assert*!(`) now count as assertions, which
+  they did not before.
+- **Review evidence**: `subagent-report-check` sends an integrator report
+  back when its artifact cites `review/findings.md` and the file is missing;
+  evidence left in a scratchpad is copied to `review/evidence/`.
+- **macOS**: the implementer uses `sed -i ''` or `perl -pi -e`, and a red
+  step that cannot run is retried another way, never skipped.
+
+## 3.5.0 — 2026-11-19
+
+Orchestrate mode, after its first real delivery (chain in one repo, session
+in another, main session on Opus 5.5). Slug `.sdlc/orchestrate-hardening/`.
+
+- **Active chain** (`hooks/lib/chain.sh`): the chain may live in another
+  repo. `/orchestrate <dir>/.sdlc/<slug>` or the first write to an existing
+  chain records it in the session marker. `orchestrator-guard` lets the main
+  session write it, and finds the repo's own `.sdlc/` above cwd, so a `cd`
+  into `.sdlc/` no longer blocks it.
+- **`task-actuals` across repos (fix)**: it looked for `.sdlc/<slug>/` only
+  under cwd, so a session in another repo dropped every record, the
+  machine log line and the artifact `cost`. It now uses the active chain,
+  and the machine log gets the line even when no chain is found.
+- **Git closes from the main session**: `git -C <dir>` read-only verbs, and
+  `git add/commit/push` answered with `permissionDecision: ask`. Global and
+  project settings move those three from `deny` to `ask` (migration
+  `3.5.0.md`). Agents stay blocked from git writes in the mode.
+- **Scoped deletes**: `skills/orchestrate/clean.sh` removes only inside
+  `.sdlc/<slug>/work/` and `$TMPDIR/claudio-*` scratch, allowed in settings;
+  `rm -r` stays denied.
+- **`/orchestrate allow-test <file>`**: the developer's approval reaches
+  `test-guard` for that file, for 30 minutes, for any agent of the session
+  (also through `bash-file-check`).
+- **Durable evidence**: the integrator keeps test logs in
+  `.sdlc/<slug>/review/` and writes `review/findings.md` for the reviewers.
+- **Resume**: `plan-resume` also runs on `resume`, reads the active chain
+  and lists delegated tasks with no artifact back, to relaunch them.
+- **Shared files**: the plan marks `(shared)` files of a wave;
+  `orchestrator-guard` warns an agent when another one edited the same file
+  in the last hour.
+- **Model**: the mode no longer assumes Fable 5.2; `/orchestrate` notes
+  when the main session already runs Opus, where the cost split does not
+  apply.
+
 ## 3.4.0 — 2026-11-18
 
 Orchestrate mode, opt-in: Fable 5.2 plans and decides, Opus 5.5 does the

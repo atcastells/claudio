@@ -96,6 +96,13 @@ if [ -f "$iv" ] && jq -e . "$iv" >/dev/null 2>&1; then
           + (if ($b | length) > 0 then "\nProtection not active (tell the user now): " + cut($b; bline) + ". Action: " + act + "; if it persists, tell the workflow maintainer." else "" end)
           + (if ($w | length) > 0 then "\nNot blocking (do not interrupt; mention in one line under Found at the end of the run): " + cut($w; line) else "" end)
           + "\nRe-check: bash ~/.claude/evals/run.sh   Full log: ~/.claude/workflow/install-verify.log"' "$iv")")
+    elif [ "$iv_status" = green ]; then
+      # Once per installed version: a green install used to leave no trace in
+      # the sessions, so nobody could tell which version they ran (3.10.3)
+      if [ "$({ tr -d '[:space:]' < "$home/install-verify.announced"; } 2>/dev/null)" != "$installed" ]; then
+        msgs+=("Claudio $installed installed; install verification green ($(jq -r '.pass // 0' "$iv") cases). No action needed.")
+        printf '%s\n' "$installed" > "$home/install-verify.announced" 2>/dev/null
+      fi
     elif [ "$iv_status" = running ]; then
       iv_started=$(jq -r '.started // empty' "$iv")
       iv_epoch=$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$iv_started" +%s 2>/dev/null || date -u -d "$iv_started" +%s 2>/dev/null)

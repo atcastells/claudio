@@ -63,12 +63,61 @@ else
   ko "CLAUDE.md does not exist"
 fi
 
+# --- Module CLAUDE.md and AGENTS.md ---------------------------------------------
+# A module's own CLAUDE.md holds only its rules (<= 30 lines); each CLAUDE.md has
+# AGENTS.md as a symlink to it. Build output and dependencies are skipped.
+mods=0
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  f="${f#./}"; d=$(dirname "$f")
+  if [ "$f" != CLAUDE.md ]; then
+    mods=$((mods+1))
+    m=$(wc -l < "$f" | tr -d ' ')
+    [ "$m" -le 30 ] || wn "module CLAUDE.md over 30 lines: $f ($m)"
+  fi
+  if [ -L "$d/AGENTS.md" ]; then
+    [ "$(readlink "$d/AGENTS.md")" = CLAUDE.md ] || wn "AGENTS.md is not a symlink to CLAUDE.md: $d/AGENTS.md"
+  elif [ -e "$d/AGENTS.md" ]; then
+    wn "AGENTS.md is not a symlink to CLAUDE.md: $d/AGENTS.md"
+  else
+    wn "no AGENTS.md symlink next to $f (ln -s CLAUDE.md AGENTS.md)"
+  fi
+done < <(find . \( -name .git -o -name node_modules -o -name target -o -name vendor -o -name .sdlc -o -name dist -o -name build -o -name .venv \) -prune -o -name CLAUDE.md -type f -print 2>/dev/null | sort)
+ok "module CLAUDE.md files: $mods"
+
+# --- Symbol lookup: LSP server and tags index ------------------------------------
+# Agents look symbols up with LSP or a tags index before grep, when CLAUDE.md
+# names them. An LSP tool with no language server, or a missing tags file,
+# leaves them on grep without saying so.
+user_settings="${CLAUDE_USER_SETTINGS:-$HOME/.claude/settings.json}"
+if [ -f CLAUDE.md ] && grep -qE '\bLSP\b' CLAUDE.md && [ -f Cargo.toml ]; then
+  if jq -e '.enabledPlugins // {} | to_entries[] | select(.value == true and (.key | test("rust-analyzer|rust-lsp|rust_analyzer")))' "$user_settings" >/dev/null 2>&1 \
+     && command -v rust-analyzer >/dev/null 2>&1; then
+    ok "LSP for Rust: plugin enabled and rust-analyzer on PATH"
+  else
+    wn "CLAUDE.md names LSP but Rust has no LSP server for agents: enable a rust-analyzer LSP plugin with /plugin and put rust-analyzer on PATH, or point CLAUDE.md to the tags index only"
+  fi
+fi
+if [ -f CLAUDE.md ] && grep -qE '(`|\b)tags(`|\b).*(index|ndice|ctags|tags\.sh)|ctags' CLAUDE.md; then
+  [ -s tags ] && ok "tags index present" || wn "CLAUDE.md names a tags index but ./tags is missing or empty: regenerate it"
+fi
+
 # --- Test command defined ------------------------------------------------------
 if [ -f package.json ] && jq -e '.scripts.test' package.json >/dev/null 2>&1; then ok "test command: npm test"
 elif [ -f Makefile ] && grep -qE '^test:' Makefile; then ok "test command: make test"
 elif [ -f composer.json ] && jq -e '.scripts.test' composer.json >/dev/null 2>&1; then ok "test command: composer test"
 elif [ -f pyproject.toml ] || [ -f pytest.ini ]; then ok "test command: pytest"
 else wn "no test command detected (package.json/Makefile/composer.json/pytest)"; fi
+
+# --- App verification ------------------------------------------------------------
+va=.claude/skills/verify-app
+app=false
+[ -f package.json ] && jq -e '.scripts // {} | has("dev") or has("start") or has("serve")' package.json >/dev/null 2>&1 && app=true
+for f in docker-compose.yml docker-compose.yaml compose.yml compose.yaml manage.py artisan pubspec.yaml Procfile; do [ -f "$f" ] && app=true; done
+if [ -f "$va/SKILL.md" ]; then
+  [ -f "$va/feature-map.md" ] && ok "$va: skill and feature map" || wn "$va has no feature-map.md (how to start the app and reach each feature)"
+elif [ "$app" = true ]; then wn "app without $va: the verifier has no way to start it and leave evidence"
+else ok "no app to start detected"; fi
 
 # --- .claude/settings.json with git reserved -----------------------------------
 if [ -f .claude/settings.json ]; then
@@ -107,6 +156,7 @@ if [ -f .gitignore ]; then
   grep -qE '^\.env' .gitignore && ok ".gitignore covers .env*" || ko ".gitignore does not cover .env*"
   grep -qE '\.(keystore|p12|jks)' .gitignore && ok ".gitignore covers keystores/p12" || wn ".gitignore does not mention *.keystore / *.p12"
   grep -qF '.sdlc/*/work/' .gitignore && ok ".gitignore ignores .sdlc/*/work/" || wn ".gitignore does not ignore .sdlc/*/work/ (Orchestrate mode artifacts)"
+  grep -qF '.sdlc/*/evidence/' .gitignore && ok ".gitignore ignores .sdlc/*/evidence/" || wn ".gitignore does not ignore .sdlc/*/evidence/ (screenshots and traces of the verifier)"
 else
   ko ".gitignore does not exist"
 fi

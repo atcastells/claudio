@@ -1,0 +1,7 @@
+{
+  "name": "verifier saves the proof as evidence",
+  "kind": "file_contains",
+  "file": "{root}/agents/verifier.md",
+  "contains": "`.sdlc/<slug>/evidence/` (git-ignored",
+  "origin": "trust-ladder 3.12.0"
+}

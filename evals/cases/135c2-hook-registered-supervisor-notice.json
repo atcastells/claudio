@@ -1,0 +1,1 @@
+{"name": "supervisor-notice registered in settings", "kind": "file_contains", "file": "{root}/settings.json", "contains": "hooks/supervisor-notice.sh", "file_repo": "{root}/settings.template.json", "origin": "trust-ladder 3.12.0"}

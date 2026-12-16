@@ -31,7 +31,9 @@ The steps an agent follows are in [install.md](install.md).
   answers with one artifact in `.sdlc/<slug>/work/` that says what kind of
   data it holds and what it cost. The main session keeps what is worth
   keeping and discards the rest. A hook stops the main session from editing
-  or running tests in this mode.
+  or running tests in this mode; it may write the chain (also one in another
+  repo, `/orchestrate <dir>/.sdlc/<slug>`) and commit with your confirmation.
+  `/orchestrate allow-test <file>` lets agents weaken a test you approved.
 - **Plan hints in the status line** (terminal): the task in progress
   against its estimate (`T3 4m/6m`, yellow over, red over twice), what is
   left of the plan (`5/12 · ~22m left`), and `compact between tasks` at 70%
@@ -43,6 +45,18 @@ The steps an agent follows are in [install.md](install.md).
 - **Work verified before you see it.** A `verifier` runs the build, the tests
   and two nearby flows; three `reviewer`s check bugs, security and fit with
   the spec.
+- **Proof, not just green tests.** In a repo with an app, the `verify-app`
+  skill and its feature map say how to start it and reach each feature; the
+  `verifier` saves screenshots, traces or outputs in `.sdlc/<slug>/evidence/`
+  (git-ignored) and its report is sent back if it does not say where they are,
+  or why there are none.
+- **Repeated corrections become barriers.** `/raise-correction` takes a mistake
+  that came back to the strongest layer that can stop it: design, types, lint
+  or CI, a test, a hook and, last, a written rule. Once a week, a session start
+  proposes `/claudio-stats report` if flagged sessions are waiting
+  (`CLAUDIO_SUPERVISOR_NOTICE=off` silences it).
+- **A fast check after each edit, if the repo asks for it.** `check-on-edit`
+  runs its types or lint with a time limit, from the repo's own settings.
 - **Lower cost.** Haiku looks things up, Sonnet verifies and reviews, the
   main model edits.
 - **Rules that stay true.** An eval suite tests the configuration itself and

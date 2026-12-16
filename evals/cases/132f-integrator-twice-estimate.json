@@ -1,0 +1,1 @@
+{"name": "integrator: a tuning task past 2x its estimate stops as needs-decision", "kind": "file_contains", "file": "{root}/agents/integrator.md", "contains": "**Twice the estimate**", "origin": "ASTRA transcripts 2026-11-20 (claudio-3-10-1)"}

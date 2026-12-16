@@ -1,0 +1,11 @@
+{
+  "name": "check-on-edit: passes, fails, time limit, no command, .md, outside root",
+  "kind": "hook",
+  "script": "evals/scripts/check-on-edit-test.sh",
+  "args": [
+    "{root}/hooks"
+  ],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "trust-ladder 3.12.0"
+}

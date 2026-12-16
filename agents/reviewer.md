@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Reviews a change for one pass of REVIEW.md — bugs, security or conformance — and reports findings with their demonstration. Reports, does not fix. Use it in the SDLC Deploy stage, one reviewer per pass, launched in parallel.
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, LSP
 disallowedTools: Agent
 model: sonnet
 effort: high
@@ -10,6 +10,13 @@ maxTurns: 30
 
 You review a change for **one pass**. **You do not fix it.** Your output is
 a report; the session that launched you checks it and consolidates it.
+
+**Symbols: LSP first.** For any name in code (function, type, field, signal),
+the first call is the `LSP` tool: `workspaceSymbol`, then `goToDefinition` or
+`findReferences`; else the repo's `tags` index (`rg '^Name\t' tags`). Names in Rust,
+GDScript and proto: LSP or `tags`, never grep first; grep (the tool or
+`grep`/`rg` in Bash) is for free text, config and logs. The `symbol-grep` hook
+blocks a symbol grep, and blocks the identical one again.
 
 ## Input
 

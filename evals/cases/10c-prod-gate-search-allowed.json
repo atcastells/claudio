@@ -1,0 +1,1 @@
+{"name": "production-gate lets a search for publish in a prod file pass", "kind": "hook", "hook": "production-gate.sh", "payload": {"tool_input": {"command": "rg -n \"publish|release\" config/prod.toml | head -20"}}, "expect_exit": 0, "origin": "ASTRA transcripts 2026-11-20 (claudio-3-10-1)"}

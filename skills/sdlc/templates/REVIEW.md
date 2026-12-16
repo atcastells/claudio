@@ -16,7 +16,9 @@ Personal or sensitive business data in logs, errors or responses.
 **3. Conformance**
 Against `spec.md` and `plan.md`: does the change do what the plan intended?
 Is there scope that traces to no requirement? Was the spec's policy section
-applied?
+applied? Tests: a requirement with no test is Important; a task with more than
+3 new tests and no reason in the plan, or tests that repeat each other (one per
+error variant or per field where one table or property test would do), is a Nit.
 
 ## Thresholds
 
@@ -27,6 +29,9 @@ applied?
   "Unconfirmed".
 - **Nit**: does not block. Style, naming, preferences. **At most 5 per
   review** — if there are more, pick the 5 that matter most and drop the rest.
+- **Repeated finding**: one that an earlier review already raised names the
+  layer that should stop it (design, lint/types/CI, test, hook) and proposes
+  `/raise-correction`. Reporting it again is not enough.
 
 ## Exclusions
 

@@ -1,0 +1,1 @@
+{"name": "orchestrate: each integrator launch names its work in the description", "kind": "file_contains", "file": "{root}/skills/orchestrate/SKILL.md", "contains": "other work, other description", "origin": "ASTRA transcripts 2026-11-20 (claudio-3-10-1)"}

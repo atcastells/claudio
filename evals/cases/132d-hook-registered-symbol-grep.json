@@ -1,0 +1,1 @@
+{"name": "symbol-grep registered in settings", "kind": "file_contains", "file": "{root}/settings.json", "contains": "hooks/symbol-grep.sh", "file_repo": "{root}/settings.template.json", "origin": "ASTRA transcripts 2026-11-20: 0 LSP calls, 707 greps (claudio-3-10-1)"}

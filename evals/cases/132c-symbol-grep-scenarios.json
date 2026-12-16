@@ -1,0 +1,1 @@
+{"name": "symbol-grep: a Rust/GDScript symbol grep is sent to LSP or tags once; the same search passes the second time", "kind": "hook", "script": "evals/scripts/symbol-grep-test.sh", "args": ["{root}/hooks"], "expect_exit": 0, "contains": "all passed", "origin": "ASTRA transcripts 2026-11-20: 0 LSP calls, 707 greps (claudio-3-10-1)"}

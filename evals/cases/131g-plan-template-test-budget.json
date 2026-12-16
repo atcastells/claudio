@@ -1,0 +1,1 @@
+{"name": "plan template: Test cell names at most 3 new tests", "kind": "file_contains", "file": "{root}/skills/sdlc/templates/plan.md", "contains": "**at most 3**, one per", "origin": "claudio-3-10-0"}

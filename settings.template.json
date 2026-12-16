@@ -5,7 +5,8 @@
       "Glob",
       "Grep",
       "Edit",
-      "Write"
+      "Write",
+      "Bash(bash ~/.claude/skills/orchestrate/clean.sh *)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -18,9 +19,6 @@
       "Read(**/*.p12)",
       "Bash(rm -rf *)",
       "Bash(rm -r *)",
-      "Bash(git push *)",
-      "Bash(git push)",
-      "Bash(git commit *)",
       "Bash(git merge *)",
       "Bash(git rebase *)",
       "Bash(git reset *)",
@@ -37,9 +35,6 @@
       "Bash(shred *)",
       "Bash(mv /*)",
       "Bash(docker system prune *)",
-      "Bash(git add *)",
-      "Bash(git add)",
-      "Bash(git commit)",
       "Bash(git merge)",
       "Bash(git rebase)",
       "Bash(git stash)",
@@ -47,6 +42,12 @@
       "Bash(git reset)"
     ],
     "ask": [
+      "Bash(git commit *)",
+      "Bash(git commit)",
+      "Bash(git push *)",
+      "Bash(git push)",
+      "Bash(git add *)",
+      "Bash(git add)",
       "Bash(rm *)",
       "Bash(git checkout *)",
       "Bash(git branch *)",
@@ -78,12 +79,22 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|Read|SendMessage",
         "hooks": [
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/orchestrator-guard.sh\"",
             "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/task-actuals.sh\"",
+            "timeout": 10
           }
         ]
       },
@@ -114,6 +125,11 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/bash-file-check.sh\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/test-gate.sh\"",
+            "timeout": 10
           }
         ]
       },
@@ -123,6 +139,16 @@
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/subagent-report-check.sh\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/symbol-grep.sh\"",
             "timeout": 5
           }
         ]
@@ -141,7 +167,7 @@
         ]
       },
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write|MultiEdit|Bash",
         "hooks": [
           {
             "type": "command",
@@ -157,6 +183,11 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/bash-file-check.sh\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/bash-habits.sh\"",
+            "timeout": 5
           }
         ]
       }
@@ -181,11 +212,21 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/workflow-version-check.sh\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/test-budget-notice.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/supervisor-notice.sh\"",
+            "timeout": 5
           }
         ]
       },
       {
-        "matcher": "compact",
+        "matcher": "compact|resume",
         "hooks": [
           {
             "type": "command",
@@ -263,6 +304,28 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/task-actuals.sh\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/session-stats.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/session-stats.sh\"",
+            "timeout": 5
           }
         ]
       }

@@ -1,0 +1,1 @@
+{"name": "test-gate registered in settings", "kind": "file_contains", "file": "{root}/settings.json", "contains": "hooks/test-gate.sh", "file_repo": "{root}/settings.template.json", "origin": "claudio-3-10-0 (Claudio Stats, 521 sessions: 62% reruns with nothing changed, 52% whole suite)"}

@@ -1,0 +1,7 @@
+{
+  "name": "verifier checks that git ignores the evidence before saving it",
+  "kind": "file_contains",
+  "file": "{root}/agents/verifier.md",
+  "contains": "git check-ignore -q .sdlc/<slug>/evidence/x",
+  "origin": "trust-ladder 3.12.0, security review: a repo without the migration would commit screenshots"
+}

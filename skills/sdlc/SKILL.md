@@ -93,11 +93,11 @@ no figure reaches the user without a run in which the measurement could have fai
 
 ## Stage 4 — Test → self-verification
 
-Verify your work before anyone sees it: tests, build, or a screenshot. Main
-runs the suite once and passes the result to the `verifier` (one run after
-the wave, with its output file's path), which checks the change plus two
-adjacent flows; it reports, it does not fix. Nothing reaches human review
-with a broken build. A subagent output marked as partial hit its
+Verify first (tests, build, proof in `evidence/`); no broken build reaches review. Main
+runs the suite once and passes the result to the `verifier` (its log, one
+run per wave), which checks the change and two adjacent flows, and reports.
+After fixes rerun only the failed cases and their module (`EVALS_ONLY=...`);
+the whole battery runs once more, at the close. A subagent output marked as partial hit its
 turn limit: resume it with SendMessage; do not relaunch it.
 
 ## Stage 5 — Deploy → PR + findings
@@ -116,6 +116,8 @@ demonstrate the failure; what you cannot demonstrate goes to "Unconfirmed".
 Human attention moves up a level: not every line, but whether the change does
 what the plan intended and whether the risk is acceptable.
 
+Update the module `CLAUDE.md` of each module the change touched (at most 30
+lines, `AGENTS.md` symlinked to it) before the PR.
 Git is reserved for the developer (see `CLAUDE.md`): prepare the PR, draft
 the description and the findings, but **you do not commit or push**. Run
 git in its own command, never chained: a chain with git is denied whole.

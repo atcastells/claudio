@@ -52,19 +52,39 @@ scripts that do not exist. Applied as is.
 - `.claude/settings.json` → `templates/settings.json`. If it exists, **merge**
   the git `deny` rules instead of replacing: the repo may have its own.
 - `REVIEW.md` → `~/.claude/skills/sdlc/templates/REVIEW.md`.
+- `AGENTS.md` next to each `CLAUDE.md`, the root and every module one:
+  `ln -s CLAUDE.md AGENTS.md`, so other agents read the same rules.
 - `.sdlc/README.md` → `templates/sdlc-README.md`.
 - New `CLAUDE.md` → `templates/CLAUDE.md`, **with the real commands already
   filled in** from `package.json` / `Makefile` / `composer.json`. A skeleton
   with an unfilled `<build>` is not a CLAUDE.md, it is a pending task. Write it
   in the language the installed rules ask for.
-  Fill `<one test>` too: how to run one test or one file, which is what the
-  agent uses while it iterates; the whole suite is for the end. In a repo
+  Fill the four test tiers, timing each one once and writing the time next
+  to it: L0 `<check>` (compile tests or typecheck, after each edit, target
+  < 15 s), L1 `<one test>` (one test or file, while iterating, < 30 s), L2
+  `<module tests>` (one crate or package, when a task closes, < 2 min), L3
+  `<test>` (whole suite, once per wave and before the PR, < 5 min), and
+  `<slow tests>` if the repo marks e2e/UI tests (`#[ignore]`, `@slow`, a
+  separate config). A tier over its target goes on the fix list: move tests
+  to `slow`, or consolidate them with `/tests-prune <module>`. In a repo
   with `Cargo.toml`: `cargo check --tests` after an edit (compile errors
   without linking every test binary), `cargo nextest run -p <crate> <filter>`
   while iterating (`cargo test <filter>` if nextest is not installed; offer
-  `cargo install cargo-nextest --locked`), and `cargo nextest run --workspace`
-  plus `cargo test --doc` once at the end.
-- `.gitignore` without `.env*` or `.sdlc/*/work/` → append the lines, do not rewrite the file.
+  `cargo install cargo-nextest --locked`), `cargo nextest run -p <crate>` to
+  close a task, and `cargo nextest run --workspace` plus `cargo test --doc`
+  once at the end.
+- A repo with an app → `templates/verify-app/` copied to
+  `.claude/skills/verify-app/`, **with `feature-map.md` filled in**: start the
+  app once, write the real command, address and test data, and add the features
+  you reached. Ask for the rest; do not guess a path or a selector.
+- Optional fast check after each edit, if L0 takes < 15 s: offer to add to the
+  repo's `.claude/settings.json` a `PostToolUse` hook, matcher
+  `Edit|Write|MultiEdit`, with the command
+  `bash "$HOME/.claude/hooks/check-on-edit.sh" "<check>" 15` and `"timeout": 30`.
+  Types or lint only, never tests; a plain command or a script of the repo,
+  with no quotes, `$` or backticks in it. It runs for everyone who has Claudio, so it
+  is the developer's decision.
+- `.gitignore` without `.env*` or `.sdlc/*/work/` or `.sdlc/*/evidence/` → append the lines, do not rewrite the file.
 - `.claude/workflow.json` → `templates/workflow.json`, with `workflow_version`
   = `~/.claude/workflow/VERSION` and today's date. It records which workflow
   version was applied; without it, the session-start notice cannot tell

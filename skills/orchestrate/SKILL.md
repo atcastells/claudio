@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Orchestrate mode for the session — the main session (Fable 5.2, chosen at session start) plans and decides, the integrator agent (Opus 5.5) does the work and launches the other agents, and they talk only through artifacts in .sdlc/<slug>/work/. /orchestrate turns it on, /orchestrate off turns it off. Only the user switches modes.
+description: Orchestrate mode for the session — the main session (ideally Fable 5.2, chosen at session start) plans and decides, the integrator agent (Opus 5.5) does the work and launches the other agents, and they talk only through artifacts in .sdlc/<slug>/work/. /orchestrate [<chain dir>] turns it on, /orchestrate off turns it off, /orchestrate allow-test <file> approves weakening one test. Only the user switches modes.
 disable-model-invocation: true
 ---
 
@@ -12,38 +12,47 @@ approved plan. What changes is who does the work. The `mode` hook records
 
 ## Roles
 
-- **Main session** (Fable 5.2): writes `plan.md` and `context.md`, delegates
-  each task to the `integrator`, reads the artifact it returns, decides what
-  to persist. It does not explore, edit or run tests: `orchestrator-guard`
-  blocks Edit, Write and Bash outside `.sdlc/<slug>/`, read-only git and
-  `calibrate.sh`.
+- **Main session** (Fable 5.2 chosen at start): writes the chain, delegates
+  each task to the `integrator`, reads its artifact, decides. The guard allows
+  it the chain, read-only git (chained or piped into head/tail/grep/wc),
+  `git add/commit/push` (the developer confirms), `calibrate.sh`, `clean.sh`.
+  No `advisor` (Fable advising Fable): if on, ask for `/advisor off`.
+- **Active chain**: the chain may live in another repo than the session;
+  `/orchestrate <dir>/.sdlc/<slug>` or the first write to it records it.
 - **integrator** (Opus 5.5): integrates, edits unclear code, launches
-  `implementer`, `verifier`, `reviewer` and `scout`, and answers with one
-  artifact. Only its artifact reaches the main session.
-- In this mode plan task IDs carry no letter: `T3a`, `T3b` are the
-  integrator's nested agents, and their cost is added to `T3`.
+  `implementer`, `verifier`, `reviewer` and `scout`; you launch only it and
+  `scout`, review rows too. Only its artifact reaches you.
+  Plan task IDs carry no letter: `T3a`, `T3b` are nested, cost added to `T3`.
 
 ## Delegating
 
-One prompt per task: `[sdlc:<slug>/T<n> est=<min>m/<ktok>k]`, then the path
-of a `brief` artifact when the task needs more than its plan row. Group
-small changes into one task: each delegation costs the integrator a cold
-start (context, plan, files). Launch a wave's tasks in one message.
+One prompt per task: `[sdlc:<slug>/T<n> est=<min>m/<ktok>k]`, a description
+naming the work (other work, other description), a brief (`templates/brief.md`
+of `sdlc`, <= 20 lines) if the row is not enough. A series of tasks on one
+step shares `work/state-<series>.md`, named in the brief, not prior artifacts.
+Only `T0` (inspection) runs before approval. Prior chains, design docs and code are read in `T0`, not by you.
+
+You decide, the integrator writes: your decisions go one line each in a
+brief, and a `T0` drafts or amends spec.md and the plan prose from them and
+its file:line facts (a gap is a follow-up `T0`, not a read). You read the
+result and correct it with short edits. A hook sets the Status of delegated
+rows (`in progress`, then the artifact's `result`): edit only main rows.
 
 ## Reading an artifact
 
-Read the frontmatter and the summary, never the whole body by default. Open
-one cited file:line per artifact, and every citation of a `blocked` or
-`needs-decision` one, before acting on it. `cost` is measured by a hook;
-`data` and `regen` tell you what it is and whether it can be had again.
+Frontmatter and summary only: the guard lets you Read artifacts, `review/`
+and code with `limit` 40 at most. Open one cited file:line per artifact, and
+every citation of a `blocked` or `needs-decision` one. `needs-decision` is
+the integrator handing you a question it must not settle (`integrator.md`,
+*Escalate*): decide it yourself, or ask the developer when it changes the
+goal; never send it back unanswered: continue that integrator with
+`SendMessage` and your decision. Another task gets a new integrator.
 
 ## Persist or discard
 
-Discard is the default. An artifact is useful later only if it records a
-decision and its reason, a later task or session will read it, or it is
-evidence for human review. Then cross it with the cost of getting it again
-(`regen`, `cost`; expensive = over $0.50 or 10 agent minutes, a starting
-value to tune):
+Discard is the default. Useful later = a decision and its reason, read by a
+later task or session, or evidence for human review. Cross it with the cost
+of getting it again (`regen`, `cost`; expensive = over $0.50 or 10 minutes):
 
 | | Cheap to regenerate | Expensive or not reproducible |
 |---|---|---|
@@ -53,16 +62,19 @@ value to tune):
 | `data` | Destination when persisted |
 |---|---|
 | decision | `.sdlc/<slug>/decisions/NNN-<topic>.md` and one line in `context.md` |
-| repo-knowledge | `context.md`; the repo's `CLAUDE.md` if it outlives the slug (ask first; the integrator edits it) |
+| repo-knowledge | `context.md`; if it outlives the slug, the `CLAUDE.md` of the module it applies to (the root one only when repo-wide); the integrator edits it |
 | evidence | `.sdlc/<slug>/review/` |
 | measurement | `.sdlc/<slug>/` when it backs a decision; otherwise discarded |
 | exploration | one line in `context.md`, then discarded |
 
 raw-output is never persisted: keep its `regen` instead. Persisting means
-condensing what is needed, not copying the file. Same data rule as
-`Learned:`: the shape of the data, never values.
+condensing, not copying; the shape of the data, never values.
+
+On compact or resume, relaunch each task `plan-resume` lists, same brief.
 
 ## Closing
 
-`.sdlc/<slug>/work/` is git-ignored. It is the resume point while Build is
-open; when Build closes, the last integrator task deletes what is left in it.
+`.sdlc/<slug>/work/` is git-ignored: the resume point while Build is open.
+When it closes, `bash ~/.claude/skills/orchestrate/clean.sh` empties it.
+Evidence stays in `review/`. Commit from the main session with
+`git commit -F .sdlc/<slug>/work/commit.txt` (no quotes or `$` in commands).
