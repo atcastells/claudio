@@ -6,7 +6,9 @@
 # weaken that test file for 30 minutes (test-guard reads the list);
 # /tests-prune <module dir> lets them remove or merge assertions of the test
 # files under that directory for 4 hours (a consolidation, see the tests-prune
-# skill). Only a typed
+# skill). /trust reports the trust level of .claude/workflow.json (main checkout)
+# and /trust 1|2 sets it (1 supervised, 2 parallel sessions; trust-guard blocks
+# the agent from changing it). Only a typed
 # prompt reaches this hook, so a model cannot grant itself the exception. UserPromptSubmit toggles the session markers; SessionStart re-injects
 # the notices after compact/resume and clears the markers on startup/clear. Never
 # echoes the prompt. Always exit 0.
@@ -85,12 +87,51 @@ prune_module() {
   emit UserPromptSubmit "Claudio: the developer opened a test prune of $d for 4 hours: test-guard lets agents of this session remove or merge assertions in the test files under it (skips and commented-out tests stay blocked). Follow ~/.claude/skills/tests-prune/SKILL.md: baseline first, and the prune is kept only if the mutation score does not drop."
 }
 
+# trust_cmd "<rest of the prompt line>": /trust reports the level of the main
+# checkout's .claude/workflow.json, /trust 1|2 sets it (temp file + mv, never
+# through a link, every other key kept)
+trust_cmd() {
+  local a extra cwd gc root f tmp lvl
+  read -r a extra <<< "$1"
+  cwd=$(printf '%s' "$payload" | jq -r '.cwd // ""' 2>/dev/null)
+  [ -d "$cwd" ] || cwd=.
+  gc=$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+  case "$gc" in */.git) root="${gc%/.git}" ;; "") root="$cwd" ;; *) root="$gc" ;; esac
+  f="$root/.claude/workflow.json"
+  if [ -z "$a" ]; then
+    # The file comes with the repo: never repeat a value that is not 1 or 2
+    lvl=1; [ "$(jq -c '.trust' "$f" 2>/dev/null)" = 2 ] && lvl=2
+    emit UserPromptSubmit "Claudio: the trust level is $lvl (1 supervised, 2 parallel sessions). /trust 1 or /trust 2 changes it."
+    return 0
+  fi
+  if { [ "$a" != 1 ] && [ "$a" != 2 ]; } || [ -n "$extra" ]; then
+    emit UserPromptSubmit "Claudio: /trust takes 1 or 2 only. Nothing changed."
+    return 0
+  fi
+  if [ ! -f "$f" ] || [ -L "$f" ] || [ -L "$root/.claude" ] || ! jq -e 'type == "object"' "$f" >/dev/null 2>&1; then
+    emit UserPromptSubmit "Claudio: $f is missing, a link or not a JSON object, so the trust level was not written. Run /repo-setup first."
+    return 0
+  fi
+  tmp=$(mktemp "$root/.claude/.workflow.XXXXXX") || return 0
+  cp -p "$f" "$tmp" 2>/dev/null  # keeps the original's permissions
+  if jq --argjson t "$a" '.trust = $t' "$f" > "$tmp" 2>/dev/null && mv "$tmp" "$f"; then
+    if [ "$a" = 1 ]; then
+      emit UserPromptSubmit "Claudio: trust is now 1 (supervised): one session at a time; the agent does not propose opening more."
+    else
+      emit UserPromptSubmit "Claudio: trust is now 2: the agent may propose parallel sessions, one per worktree (see ~/.claude/skills/parallel/SKILL.md)."
+    fi
+  else
+    rm -f "$tmp"
+  fi
+}
+
 case "$event" in
   UserPromptSubmit)
     first=$(printf '%s' "$payload" | jq -r '.prompt // "" | split("\n")[0]' 2>/dev/null)
     first="${first#"${first%%[![:space:]]*}"}"
     first="${first%"${first##*[![:space:]]}"}"
     case "$first" in "/tests-prune "*) prune_module "${first#/tests-prune }"; exit 0 ;; esac
+    case "$first" in "/trust"|"/trust "*) trust_cmd "${first#/trust}"; exit 0 ;; esac
     for cmd in vibe orchestrate; do
       rest="${first#/$cmd}"
       [ "$first" = "/$cmd" ] || [ "${rest# }" != "$rest" ] || continue

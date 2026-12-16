@@ -152,6 +152,31 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/board-guard.sh\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/trust-guard.sh\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/board-watch.sh\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -188,6 +213,11 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/bash-habits.sh\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/board-watch.sh\"",
+            "timeout": 5
           }
         ]
       }
@@ -200,6 +230,11 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/bash-file-check.sh\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/board-watch.sh\"",
+            "timeout": 5
           }
         ]
       }
@@ -248,6 +283,11 @@
       {
         "matcher": "startup|clear|compact|resume",
         "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/board-env.sh\"",
+            "timeout": 5
+          },
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/mode.sh\"",

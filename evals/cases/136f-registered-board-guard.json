@@ -1,0 +1,1 @@
+{"name": "board-guard registered in settings", "kind": "file_contains", "file": "{root}/settings.json", "contains": "hooks/board-guard.sh", "file_repo": "{root}/settings.template.json", "origin": "board-and-parallel 3.13.0"}

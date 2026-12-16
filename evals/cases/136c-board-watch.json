@@ -1,0 +1,9 @@
+{
+  "name": "board-watch: approved, closed, paused, broken and missing board",
+  "kind": "hook",
+  "script": "evals/scripts/board-watch-test.sh",
+  "args": ["{root}/hooks", "watch"],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "board-and-parallel 3.13.0"
+}

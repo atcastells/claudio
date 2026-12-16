@@ -44,5 +44,23 @@ run "$T/repo/README.md" 'exit 1'
 run "$T/other/b.ts" 'exit 1'
 { [ "$rc" = 0 ] && [ -z "$out$err" ]; } || fail outside "rc=$rc $err"
 
+# A worktree of the same repo: the check runs there, not in the main checkout
+# where CLAUDE_PROJECT_DIR stays. Another repo is still outside.
+git -C "$T/repo" init -q
+git -C "$T/repo" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m base
+for w in "$T/repo/.claude/worktrees/in" "$T/out side"; do
+  git -C "$T/repo" worktree add -q --detach "$w" 2>/dev/null
+  echo broken > "$w/a.ts"
+  run "$w/a.ts" '! grep -q broken a.ts'
+  [ "$rc" = 2 ] || fail "worktree $(basename "$w")" "rc=$rc $err"
+done
+# A project in a subfolder of its repo keeps that subfolder in the worktree
+mkdir -p "$T/repo/app" "$T/out side/app"; echo broken > "$T/out side/app/a.ts"
+CLAUDE_PROJECT_DIR="$T/repo/app"; run "$T/out side/app/a.ts" '! grep -q broken a.ts'; CLAUDE_PROJECT_DIR="$T/repo"
+[ "$rc" = 2 ] || fail "worktree subfolder" "rc=$rc $err"
+git -C "$T/other" init -q
+run "$T/other/b.ts" 'exit 1'
+{ [ "$rc" = 0 ] && [ -z "$out$err" ]; } || fail otherrepo "rc=$rc $err"
+
 [ "$fails" = 0 ] && echo "all passed"
 exit "$fails"

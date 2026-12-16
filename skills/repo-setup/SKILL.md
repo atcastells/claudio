@@ -84,11 +84,17 @@ scripts that do not exist. Applied as is.
   Types or lint only, never tests; a plain command or a script of the repo,
   with no quotes, `$` or backticks in it. It runs for everyone who has Claudio, so it
   is the developer's decision.
+- Optional board, for a repo with several pieces of work open: offer Kanvas
+  (https://pypi.org/project/kanvas-board/, needs Python). Installing it and
+  running `kanvas init` are the developer's decision; the skill `board` says
+  how cards follow the chain. No `kanvas.json`, no board.
 - `.gitignore` without `.env*` or `.sdlc/*/work/` or `.sdlc/*/evidence/` → append the lines, do not rewrite the file.
 - `.claude/workflow.json` → `templates/workflow.json`, with `workflow_version`
   = `~/.claude/workflow/VERSION` and today's date. It records which workflow
   version was applied; without it, the session-start notice cannot tell
   whether the repo is behind.
+  `trust` is 1 (supervised) unless the developer types `/trust 2`; never set
+  it yourself (skill `parallel`).
 - Optional secondary profile: a repo may declare one with `"profile":
   ".claude/profile"` in `.claude/workflow.json`, starting from
   `templates/project-profile/`. It adds to the organization profile for that
