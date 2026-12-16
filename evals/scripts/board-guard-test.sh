@@ -78,7 +78,12 @@ t "python heredoc"         $B 0 "python3 - <<'E'
 requests.put('http://l/api/board', data=x)
 E" 2
 t "quoted path, space"     $B 1 "echo '{}' > \"$T/my repo/kanvas.json\"" 2
-t "both outputs"           $B 0 "make >& kanvas.json" 2
+t "half-quoted path"       $B 1 "echo '{}' > \"$T/my repo\"/kanvas.json" 2
+t "half-quoted other file" $B 1 "jq . kanvas.json > \"$T/my repo\"/out.json" 0
+t "tree -o"                $B 0 "tree -o kanvas.json" 2
+t "uniq into it"           $B 0 "uniq /tmp/x kanvas.json" 2
+t "find -fprint"           $B 0 "find . -fprint kanvas.json" 2
+t "both outputs"          $B 0 "make >& kanvas.json" 2
 t "background, then cp"    $B 0 "cat kanvas.json & cp /tmp/x kanvas.json" 2
 t "sort -uo"               $B 0 "sort -uo kanvas.json kanvas.json" 2
 t "sed w"                  $B 0 "sed -n 'w kanvas.json' /tmp/x" 2

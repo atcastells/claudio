@@ -17,8 +17,9 @@ case "$tool" in
   Bash)
     cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""' 2>/dev/null)
     name='\.claude/(\.?/)*workflow\.json'
-    # after a cd into .claude the bare name is the same file
-    printf '%s' "$cmd" | grep -qiE 'cd[[:space:]]+[^;&|]*\.claude' && name='workflow\.json'
+    # inside .claude, or after going there, the bare name is the same file
+    case "$(printf '%s' "$payload" | jq -r '.cwd // ""' 2>/dev/null)" in */.claude|*/.claude/) name='workflow\.json' ;; esac
+    printf '%s' "$cmd" | grep -qiE '(cd|pushd)[[:space:]]+[^;&|]*\.claude' && name='workflow\.json'
     printf '%s' "$cmd" | grep -qiE -e "$name" || exit 0
     . "$(dirname "$0")/lib/cmd.sh"
     cmd_may_write "$cmd" "$name" \
@@ -27,11 +28,11 @@ case "$tool" in
   Edit|Write|MultiEdit)
     file=$(printf '%s' "$payload" | jq -r '.tool_input.file_path // ""' 2>/dev/null)
     cwd=$(printf '%s' "$payload" | jq -r '.cwd // "."' 2>/dev/null)
-    # the real folder, when it exists: /./, .. and links to .claude resolved
-    dir=$(cd "$cwd" 2>/dev/null; cd "$(dirname "$file")" 2>/dev/null && pwd -P) && file="$dir/$(basename "$file")"
-    case "$(printf '%s' "$file" | tr '[:upper:]' '[:lower:]')" in
-      */.claude/workflow.json|.claude/workflow.json) ;; *) exit 0 ;;
-    esac
+    # the path as given or the real one: /./, .. or .claude being a link
+    real="$file"
+    dir=$(cd "$cwd" 2>/dev/null; cd "$(dirname "$file")" 2>/dev/null && pwd -P) && real="$dir/$(basename "$file")"
+    printf '%s\n%s\n' "$file" "$real" | grep -qiE '(^|/)\.claude/workflow\.json$' || exit 0
+    file="$real"
     cur=$(cat "$file" 2>/dev/null)
     # prints "block" or nothing; the replacement is literal, in jq
     verdict=$(printf '%s' "$payload" | jq -r --arg cur "$cur" '

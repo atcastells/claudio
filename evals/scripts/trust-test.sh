@@ -93,6 +93,8 @@ bash_g() { guard "$(jq -nc --arg c "$1" '{tool_name:"Bash",tool_input:{command:$
 bash_g "sed -i '' 's/\"trust\": 1/\"trust\": 2/' .claude/workflow.json"; [ "$rc" = 2 ] || fail bash-sed "rc=$rc"
 bash_g "jq '.trust=2' .claude/workflow.json > /tmp/x && mv /tmp/x .claude/workflow.json"; [ "$rc" = 2 ] || fail bash-mv "rc=$rc"
 bash_g "cat .claude/workflow.json | jq .trust"; [ "$rc" = 0 ] || fail bash-read "rc=$rc $err"
+guard "$(jq -nc --arg d "$T/g/.claude" '{tool_name:"Bash",cwd:$d,tool_input:{command:"cp /tmp/w.json workflow.json"}}')"; [ "$rc" = 2 ] || fail inside-claude "rc=$rc"
+guard "$(jq -nc --arg f "$T/d/.claude/workflow.json" '{tool_name:"Write",tool_input:{file_path:$f,content:({trust:2}|tojson)}}')"; [ "$rc" = 2 ] || fail linked-claude "rc=$rc"
 # Found in review: indirect writes, and everyday commands it blocked
 for c in "mv /tmp/w.json .claude/workflow.json" "sed -Ei '' 's/: 1/: 2/' .claude/workflow.json" "echo '{}' > .claude/workflow.json" \
   "cd .claude && cp /tmp/w.json workflow.json" "cp /tmp/w.json .claude//workflow.json"; do

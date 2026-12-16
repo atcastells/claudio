@@ -67,18 +67,19 @@ cmd_segments() {
 # may write it. An allowlist: reads, file tests, gh, and git commands that leave
 # the working tree alone pass; anything else that names the file may write it.
 cmd_may_write() {
-  local seg s
+  local seg s part="\"[^\"]*\"|'[^']*'|[^[:space:]<>\"']"  # pieces of one word
   while IFS= read -r seg; do
     printf '%s' "$seg" | grep -qiE -e "$2" || continue
     s=$(printf '%s' "$seg" | sed -E -e 's/^[[:space:]]*((if|then|elif|else|while|until|do|!|\{)[[:space:]]+)*//')
     s=$(cmd_strip "$s")
     case "$(cmd_unquote "$s")" in
       *'>'*)
-        printf '%s' "$s" | grep -qiE -e ">[>|&]?[[:space:]]*(\"[^\"]*|'[^']*|[^[:space:]<>]*)($2)" && return 0
-        s=$(printf '%s' "$s" | sed -E -e "s/[0-9&]?>[>|&]?[[:space:]]*(\"[^\"]*\"|'[^']*'|[^[:space:]\"']+)//g") ;;
+        printf '%s' "$s" | grep -qiE -e ">[>|&]?[[:space:]]*($part)*([\"'][^\"']*)?($2)" && return 0
+        s=$(printf '%s' "$s" | sed -E -e "s/[0-9&]?>[>|&]?[[:space:]]*($part)+//g") ;;
     esac
-    # reads that can also write: sort -o, git --output, sed w
-    printf '%s' "$s" | grep -qiE -e "^(sort|git)([[:space:]].*)?[[:space:]](-[a-z]*o|--output)[=[:space:]]*[\"']?[^[:space:]\"']*($2)" \
+    # reads that can also write
+    printf '%s' "$s" | grep -qiE -e "^uniq[[:space:]].*[^[:space:]][[:space:]]+[^[:space:]]*($2)" -e "^find[[:space:]].*-f(print[0f]?|ls)[[:space:]]+[^[:space:]]*($2)" \
+      -e "^(sort|git|tree)([[:space:]].*)?[[:space:]](-[a-z]*o|--output)[=[:space:]]*[\"']?[^[:space:]\"']*($2)" \
       -e "^sed[[:space:]].*w[[:space:]]+[^[:space:]]*($2)" && return 0
     printf '%s' "$s" | grep -qE -e '^git([[:space:]]+(-C|-c)[[:space:]]+[^[:space:]]+|[[:space:]]+--[a-z-]+(=[^[:space:]]+)?)*[[:space:]]+(add|commit|diff|log|show|status|blame|ls-files|check-ignore)([[:space:]]|$)' && continue
     printf '%s' "$s" | grep -qE -e '^(\[\[?|test|gh)[[:space:]]' && continue
