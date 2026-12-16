@@ -57,6 +57,12 @@ The steps an agent follows are in [install.md](install.md).
   (`CLAUDIO_SUPERVISOR_NOTICE=off` silences it).
 - **A fast check after each edit, if the repo asks for it.** `check-on-edit`
   runs its types or lint with a time limit, from the repo's own settings.
+- **A board only you can close.** Optional per repo, with
+  [Kanvas](https://pypi.org/project/kanvas-board/): one card per
+  `.sdlc/<slug>/`, shared by every worktree. `board-guard` stops the agent from
+  approving or closing cards by hand, and `board-watch` says if one moved.
+- **Parallel when you say so.** A repo starts supervised; `/trust 2` lets the
+  agent propose one session per worktree, with files that do not overlap.
 - **Lower cost.** Haiku looks things up, Sonnet verifies and reviews, the
   main model edits.
 - **Rules that stay true.** An eval suite tests the configuration itself and

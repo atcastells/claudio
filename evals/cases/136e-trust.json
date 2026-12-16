@@ -1,0 +1,11 @@
+{
+  "name": "trust: /trust sets and reports the level, trust-guard blocks agent edits to it",
+  "kind": "hook",
+  "script": "evals/scripts/trust-test.sh",
+  "args": [
+    "{root}/hooks"
+  ],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "board-and-parallel 3.13.0"
+}

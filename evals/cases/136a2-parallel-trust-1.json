@@ -1,0 +1,7 @@
+{
+  "name": "parallel: trust 1 does not propose more sessions",
+  "kind": "file_contains",
+  "file": "{root}/skills/parallel/SKILL.md",
+  "contains": "one session at a time. Do not propose opening more",
+  "origin": "board-and-parallel 3.13.0"
+}

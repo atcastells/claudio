@@ -1,0 +1,7 @@
+{
+  "name": "repo-setup offers the board as optional",
+  "kind": "file_contains",
+  "file": "{root}/skills/repo-setup/SKILL.md",
+  "contains": "- Optional board, for a repo with several pieces of work open: offer Kanvas",
+  "origin": "board-and-parallel 3.13.0"
+}

@@ -7,7 +7,8 @@
 #   command: bash "$HOME/.claude/hooks/check-on-edit.sh" "<command>" [seconds]
 # $2 is the limit in seconds (default 15). Over the limit the command and its
 # children are killed and the agent is told, without blocking.
-# Silent for .md files, .sdlc/ and files outside the repo.
+# Runs at the root of the checkout or worktree that holds the file. Silent for
+# .md files, .sdlc/ and files outside the repo.
 payload=$(cat)
 cmd="${1:-}"
 [ -n "$cmd" ] || exit 0
@@ -29,6 +30,16 @@ root=$(cd "$root" && pwd -P)
 case "$file" in /*) ;; *) file="${cwd:-$root}/$file" ;; esac
 fdir=$(cd "$(dirname "$file")" 2>/dev/null && pwd -P) || exit 0
 file="$fdir/$(basename "$file")"
+# CLAUDE_PROJECT_DIR stays in the main checkout when the edit is in a worktree
+# of the same repo: check the tree that holds the file.
+common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+repo=$(common "$root")
+if [ -n "$repo" ] && [ "$(common "$fdir")" = "$repo" ]; then
+  top=$(git -C "$fdir" rev-parse --show-toplevel 2>/dev/null)
+  # A project in a subfolder of its repo keeps that subfolder
+  sub=$(git -C "$root" rev-parse --show-prefix 2>/dev/null)
+  [ -n "$top" ] && [ -d "$top/${sub%/}" ] && root=$(cd "$top/${sub%/}" && pwd -P)
+fi
 case "$file" in "$root"/*) ;; *) exit 0 ;; esac
 case "$file" in *.md|"$root"/.sdlc/*) exit 0 ;; esac
 

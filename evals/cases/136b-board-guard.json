@@ -1,0 +1,11 @@
+{
+  "name": "board-guard: kanvas.json edits, writes, board API and network exposure blocked; CLI, reads and git pass",
+  "kind": "hook",
+  "script": "evals/scripts/board-guard-test.sh",
+  "args": [
+    "{root}/hooks"
+  ],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "board-and-parallel 3.13.0"
+}

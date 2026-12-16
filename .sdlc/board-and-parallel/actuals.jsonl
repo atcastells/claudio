@@ -1,0 +1,2 @@
+{"task":"T8","event":"start","ts":"2026-12-16T13:47:28Z"}
+{"task":"T8","runs_on":"main","model":"claude-opus-5-5","est_min":25,"est_ktok":2000,"min":30.7,"ktok":3957,"usd_min":1.2,"dev_min_pct":23,"dev_tok_pct":98,"flag":true,"cause":"","date":"2026-12-16"}

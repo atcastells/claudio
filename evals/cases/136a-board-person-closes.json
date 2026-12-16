@@ -1,0 +1,7 @@
+{
+  "name": "board: states, and which ones only the person sets",
+  "kind": "file_contains",
+  "file": "{root}/skills/board/SKILL.md",
+  "contains": "`proposed` → `todo` → `doing` → `review` → `done`: only the person moves a card to `todo` (approved) or `done` (accepted).",
+  "origin": "board-and-parallel 3.13.0"
+}

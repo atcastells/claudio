@@ -5,6 +5,33 @@ that the migration alone does not fix. **MINOR**: adds rules, skills or project
 files (ships `migrations/<version>.md` if it touches projects). **PATCH**:
 fixes with no change in expected behavior.
 
+## 3.13.0 — 2026-12-16
+
+A board that only the person closes, and several sessions at once when the repo
+is ready for it. Slug `.sdlc/board-and-parallel/`. Run `./install.sh`, then
+`/repo-setup upgrade` in each repo (`migrations/3.13.0.md`, all optional).
+
+- **`check-public.sh`** also reads the denylist of the installed profile, which
+  may live in another folder, and warns when it only had example terms. The
+  `pre-push` hook scans the commits being sent, not only the current files: a
+  term removed later is still published by the older commit. Run
+  `scripts/install-git-hooks.sh` again in each clone (95).
+- **Skill `board`**, optional per repo: one Kanvas card per `.sdlc/<slug>/`.
+  The agent proposes, starts and hands over; approving and closing are the
+  person's (136a).
+- **`board-guard`** blocks hand edits of `kanvas.json`, writes to the board's
+  local API and opening it to the network; **`board-watch`** says when a card
+  was approved or closed during a command (136b, 136c). They stop mistakes, not
+  a determined script.
+- **`board-env`** points `KANVAS_BOARD` at the main checkout's board, so
+  worktrees and subagents share it (136d).
+- **`/trust 1|2`** and **skill `parallel`**: one session at a time by default;
+  with 2 the agent may propose one session per worktree, with disjoint files.
+  `trust-guard` stops the agent from changing it (136e).
+- **Fix, `check-on-edit`** (3.12.0): with the session in the main checkout and
+  the edit in a worktree, it checked the main checkout and stayed silent. It
+  now runs in the tree that holds the file (135f).
+
 ## 3.12.0 — 2026-12-16
 
 Trust before parallel: repeated corrections become barriers and verification

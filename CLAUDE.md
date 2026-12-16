@@ -25,7 +25,7 @@ bash -n hooks/*.sh hooks/lib/*.sh install.sh evals/run.sh scripts/*.sh status-li
 - `README.md` is for non-technical users (case 116a: no jargon above
   `## Technical details`); `docs/install.md` is what their agent follows;
   `docs/technical.md` holds the rest.
-- `skills/{sdlc,intent,repo-setup,rules,workflow-install,vibe,orchestrate,claudio-stats,tests-prune,raise-correction}`, `agents/`.
+- `skills/{sdlc,intent,repo-setup,rules,workflow-install,vibe,orchestrate,claudio-stats,tests-prune,raise-correction,board,parallel,trust}`, `agents/`.
 - `hooks/lib/session-stats.{sh,jq}`: per-session statistics (hook `session-stats`, agent `supervisor`).
 - `evals/cases/*.json`, `evals/fixtures/`, `evals/scripts/`. `run.sh` tests the
   root above it: the repo here, `~/.claude` once installed. `file_repo` = path

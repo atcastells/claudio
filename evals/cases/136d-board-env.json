@@ -1,0 +1,9 @@
+{
+  "name": "board-env: main checkout, worktree, no board, already set",
+  "kind": "hook",
+  "script": "evals/scripts/board-watch-test.sh",
+  "args": ["{root}/hooks", "env"],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "board-and-parallel 3.13.0"
+}
