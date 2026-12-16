@@ -55,9 +55,9 @@ while IFS= read -r seg; do
 done <<< "$(cmd_segments "$cmd")"
 
 if printf '%s' "$requests" | grep -qiE '/api/(board|phone)' \
-   && printf '%s' "$requests" | grep -qiE -e '(^|[[:space:]])-X[[:space:]]*["'"'"']?(put|post|delete|patch)' \
-       -e '(^|[[:space:]])(-[a-zA-Z]*[dFT]|--(data|json|upload-file|form|post-data|post-file|method|request))([[:space:]=-]|$)' \
-       -e '(^|[^A-Za-z])(put|post|delete|patch)([^A-Za-z]|$)' -e 'urlopen'; then
+   && { printf '%s' "$requests" | grep -qiE -e '(^|[^A-Za-z]|-X)(put|post|delete|patch)([^A-Za-z]|$)' -e 'urlopen' \
+       || printf '%s' "$requests" | grep -qE -e '(^|[[:space:]])-[a-zA-Z]*[dFT]([[:space:]@"'"'"'{]|$)' -e '(^|[[:space:]])-[dFT]' \
+         -e '(^|[[:space:]])--(data|json|upload-file|form|post-data|post-file)'; }; then  # -f is not -F
   board_path "${cwd:-.}" >/dev/null && block "the board API is not written to; use the kanvas CLI. GET requests are fine."
 fi
 

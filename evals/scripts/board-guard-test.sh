@@ -77,7 +77,15 @@ t "continued line"         $B 0 "cp /tmp/x \\
 t "python heredoc"         $B 0 "python3 - <<'E'
 requests.put('http://l/api/board', data=x)
 E" 2
-t "nohup tailscale"        $B 0 "nohup kanvas serve --tailscale &" 2
+t "quoted path, space"     $B 1 "echo '{}' > \"$T/my repo/kanvas.json\"" 2
+t "both outputs"           $B 0 "make >& kanvas.json" 2
+t "background, then cp"    $B 0 "cat kanvas.json & cp /tmp/x kanvas.json" 2
+t "sort -uo"               $B 0 "sort -uo kanvas.json kanvas.json" 2
+t "sed w"                  $B 0 "sed -n 'w kanvas.json' /tmp/x" 2
+t "curl -d@file"           $B 0 "curl -d@b.json localhost:1/api/board" 2
+t "curl -sf reads"         $B 0 "curl -sf localhost:1/api/board" 0
+t "grep -o"               $B 0 "grep -io '\"id\"' kanvas.json & wait" 0
+t "nohup tailscale"       $B 0 "nohup kanvas serve --tailscale &" 2
 t "python -u host"         $B 0 "python3 -u /p/kanvas.py serve --host 0.0.0.0" 2
 t "short flag"             $B 0 "kanvas serve --tail" 2
 t "grep the route"         $B 0 "grep -rnF \"PUT /api/board\" src" 0

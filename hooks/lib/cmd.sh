@@ -41,11 +41,11 @@ cmd_all_read() {
       git) case "$w2" in grep|log|show|diff|status|blame|ls-files|rev-parse|branch) ;; *) return 1 ;; esac ;;
       *) return 1 ;;
     esac
-  done <<< "$(printf '%s' "$u" | awk '{ gsub(/&&|\|\||;|\|/, "\n"); print }')"
+  done <<< "$(printf '%s' "$u" | awk '{ gsub(/&&|\|\||;|\||&/, "\n"); print }')"
   return 0
 }
 
-# cmd_segments <cmd>: one simple command per line, split on && || ; | ( ) $( `
+# cmd_segments <cmd>: one simple command per line, split on && || ; | & ( ) $( `
 # and newlines outside quotes; comments dropped, continued lines joined
 cmd_segments() {
   printf '%s' "$1" | tr '\n' '\001' | awk '{
@@ -57,7 +57,8 @@ cmd_segments() {
       if (c=="\047" || c=="\"") { q=c; printf "%s", c; i++; continue }
       if (c=="#" && (i==1 || substr($0,i-1,1) ~ /[ \t\001]/)) { while (i<=n && substr($0,i,1)!="\001") i++; continue }
       if (d=="&&" || d=="||" || d=="$(") { printf "\n"; i+=2; continue }
-      if (c==";" || (c=="|" && substr($0,i-1,1)!=">") || c=="(" || c==")" || c=="`" || c=="\001") { printf "\n"; i++; continue }
+      # & in >&, <& and &> belongs to a redirection
+      if (c==";" || (c=="|" && substr($0,i-1,1)!=">") || (c=="&" && d!="&>" && substr($0,i-1,1) !~ /[<>]/) || c=="(" || c==")" || c=="`" || c=="\001") { printf "\n"; i++; continue }
       printf "%s", c; i++ }
     print "" }'
 }
@@ -73,10 +74,12 @@ cmd_may_write() {
     s=$(cmd_strip "$s")
     case "$(cmd_unquote "$s")" in
       *'>'*)
-        printf '%s' "$s" | grep -qiE -e ">[>|]?[[:space:]]*[\"']?[^[:space:]\"'<>]*($2)" && return 0
+        printf '%s' "$s" | grep -qiE -e ">[>|&]?[[:space:]]*(\"[^\"]*|'[^']*|[^[:space:]<>]*)($2)" && return 0
         s=$(printf '%s' "$s" | sed -E -e "s/[0-9&]?>[>|&]?[[:space:]]*(\"[^\"]*\"|'[^']*'|[^[:space:]\"']+)//g") ;;
     esac
-    printf '%s' "$s" | grep -qiE -e "[[:space:]](-o|--output)[=[:space:]]*[\"']?[^[:space:]\"']*($2)" && return 0
+    # reads that can also write: sort -o, git --output, sed w
+    printf '%s' "$s" | grep -qiE -e "^(sort|git)([[:space:]].*)?[[:space:]](-[a-z]*o|--output)[=[:space:]]*[\"']?[^[:space:]\"']*($2)" \
+      -e "^sed[[:space:]].*w[[:space:]]+[^[:space:]]*($2)" && return 0
     printf '%s' "$s" | grep -qE -e '^git([[:space:]]+(-C|-c)[[:space:]]+[^[:space:]]+|[[:space:]]+--[a-z-]+(=[^[:space:]]+)?)*[[:space:]]+(add|commit|diff|log|show|status|blame|ls-files|check-ignore)([[:space:]]|$)' && continue
     printf '%s' "$s" | grep -qE -e '^(\[\[?|test|gh)[[:space:]]' && continue
     cmd_all_read "$s" && continue

@@ -21,6 +21,9 @@ root="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$root" 2>/dev/null || { echo "FAIL  no such directory: $root"; exit 1; }
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "FAIL  not a git repository: $root"; exit 1; }
 
+# Names with accents as they are, not as "\303\261"
+git() { command git -c core.quotePath=false "$@"; }
+
 fail=0
 terms=$(mktemp); private=$(mktemp)
 trap 'rm -f "$terms" "$private"' EXIT

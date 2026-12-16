@@ -88,12 +88,14 @@ guard "$(jq -nc --arg f "$W" '{tool_name:"Write",tool_input:{file_path:$f,conten
 guard "$(jq -nc --arg f "$T/g/.claude/other.json" '{tool_name:"Write",tool_input:{file_path:$f,content:"{\"trust\":2}"}}')"; [ "$rc" = 0 ] || fail other-file "rc=$rc"
 guard "$(jq -nc --arg f "$T/new/.claude/workflow.json" '{tool_name:"Edit",tool_input:{file_path:$f,old_string:"",new_string:"{\"trust\":2}"}}')"; [ "$rc" = 2 ] || fail edit-creates "rc=$rc"
 chmod 644 "$W"; $G -C "$T/g" init -q .; prompt "$T/g" "/trust 2"; case "$(ls -l "$W")" in -rw-r--r--*) ;; *) fail mode "$(ls -l "$W")" ;; esac
+guard "$(jq -nc --arg f "$T/g/.claude/./workflow.json" '{tool_name:"Write",tool_input:{file_path:$f,content:({trust:1}|tojson)}}')"; [ "$rc" = 2 ] || fail dotted-path "rc=$rc"
 bash_g() { guard "$(jq -nc --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}')"; }
 bash_g "sed -i '' 's/\"trust\": 1/\"trust\": 2/' .claude/workflow.json"; [ "$rc" = 2 ] || fail bash-sed "rc=$rc"
 bash_g "jq '.trust=2' .claude/workflow.json > /tmp/x && mv /tmp/x .claude/workflow.json"; [ "$rc" = 2 ] || fail bash-mv "rc=$rc"
 bash_g "cat .claude/workflow.json | jq .trust"; [ "$rc" = 0 ] || fail bash-read "rc=$rc $err"
 # Found in review: indirect writes, and everyday commands it blocked
-for c in "mv /tmp/w.json .claude/workflow.json" "sed -Ei '' 's/: 1/: 2/' .claude/workflow.json" "echo '{}' > .claude/workflow.json"; do
+for c in "mv /tmp/w.json .claude/workflow.json" "sed -Ei '' 's/: 1/: 2/' .claude/workflow.json" "echo '{}' > .claude/workflow.json" \
+  "cd .claude && cp /tmp/w.json workflow.json" "cp /tmp/w.json .claude//workflow.json"; do
   bash_g "$c"; [ "$rc" = 2 ] || fail "bash: $c" "rc=$rc"
 done
 for c in "git add .claude/workflow.json && git commit -m 'add trust'" "git commit -m 'docs: trust in .claude/workflow.json'" \

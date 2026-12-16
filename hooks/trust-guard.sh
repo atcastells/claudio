@@ -16,13 +16,19 @@ ASK="Only the person changes the trust level, by typing /trust 1 or /trust 2: as
 case "$tool" in
   Bash)
     cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""' 2>/dev/null)
-    printf '%s' "$cmd" | grep -qi '\.claude/workflow\.json' || exit 0
+    name='\.claude/(\.?/)*workflow\.json'
+    # after a cd into .claude the bare name is the same file
+    printf '%s' "$cmd" | grep -qiE 'cd[[:space:]]+[^;&|]*\.claude' && name='workflow\.json'
+    printf '%s' "$cmd" | grep -qiE -e "$name" || exit 0
     . "$(dirname "$0")/lib/cmd.sh"
-    cmd_may_write "$cmd" '\.claude/workflow\.json' \
+    cmd_may_write "$cmd" "$name" \
       && block "this command may write .claude/workflow.json. Change its other keys with Edit or Write. $ASK"
     ;;
   Edit|Write|MultiEdit)
     file=$(printf '%s' "$payload" | jq -r '.tool_input.file_path // ""' 2>/dev/null)
+    cwd=$(printf '%s' "$payload" | jq -r '.cwd // "."' 2>/dev/null)
+    # the real folder, when it exists: /./, .. and links to .claude resolved
+    dir=$(cd "$cwd" 2>/dev/null; cd "$(dirname "$file")" 2>/dev/null && pwd -P) && file="$dir/$(basename "$file")"
     case "$(printf '%s' "$file" | tr '[:upper:]' '[:lower:]')" in
       */.claude/workflow.json|.claude/workflow.json) ;; *) exit 0 ;;
     esac

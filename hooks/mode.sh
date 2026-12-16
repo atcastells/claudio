@@ -9,7 +9,8 @@
 # skill). /trust reports the trust level of .claude/workflow.json (main checkout)
 # and /trust 1|2 sets it (1 supervised, 2 parallel sessions; trust-guard blocks
 # the agent from changing it). Only a typed
-# prompt reaches this hook, so a model cannot grant itself the exception. UserPromptSubmit toggles the session markers; SessionStart re-injects
+# prompt reaches this hook in a session, so a model does not grant itself the
+# exception by mistake (running this script by hand would). UserPromptSubmit toggles the session markers; SessionStart re-injects
 # the notices after compact/resume and clears the markers on startup/clear. Never
 # echoes the prompt. Always exit 0.
 

@@ -82,7 +82,11 @@ expect "term inside a binary file fails" 1 "$tmp/push"
 g commit -m bin; g rm -q blob.bin; g commit -m nobin
 push "binary removed later still fails" 1
 g update-ref refs/remotes/origin/main HEAD
-g tag -a v1 -m 'for acmecorp'
+mkdir -p "$tmp/push/profiles/compañía"; echo rules > "$tmp/push/profiles/compañía/CLAUDE.md"
+g add -f profiles; g commit -m accent; g rm -rq profiles/compañía; g commit -m unaccent
+push "a private profile with an accent in its name fails" 1
+g update-ref refs/remotes/origin/main HEAD
+g tag -a v1 -m 'for acmecorp' || { echo "  FAIL setup: no tag"; fails=$((fails+1)); }
 printf 'refs/tags/v1 %s refs/tags/v1 0\n' "$(git -C "$tmp/push" rev-parse v1)" | bash "$cp_sh" --push origin "$tmp/push" >"$tmp/out" 2>&1 \
   && { echo "  FAIL term in a tag message: exit 0"; fails=$((fails+1)); }
 printf 'acmecorp\n' > "$tmp/push/staged.md"; g add -A; printf 'clean\n' > "$tmp/push/staged.md"
