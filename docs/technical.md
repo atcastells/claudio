@@ -45,6 +45,18 @@ The steps an agent follows are in [install.md](install.md).
 - **Work verified before you see it.** A `verifier` runs the build, the tests
   and two nearby flows; three `reviewer`s check bugs, security and fit with
   the spec.
+- **Proof, not just green tests.** In a repo with an app, the `verify-app`
+  skill and its feature map say how to start it and reach each feature; the
+  `verifier` saves screenshots, traces or outputs in `.sdlc/<slug>/evidence/`
+  (git-ignored) and its report is sent back if it does not say where they are,
+  or why there are none.
+- **Repeated corrections become barriers.** `/raise-correction` takes a mistake
+  that came back to the strongest layer that can stop it: design, types, lint
+  or CI, a test, a hook and, last, a written rule. Once a week, a session start
+  proposes `/claudio-stats report` if flagged sessions are waiting
+  (`CLAUDIO_SUPERVISOR_NOTICE=off` silences it).
+- **A fast check after each edit, if the repo asks for it.** `check-on-edit`
+  runs its types or lint with a time limit, from the repo's own settings.
 - **Lower cost.** Haiku looks things up, Sonnet verifies and reviews, the
   main model edits.
 - **Rules that stay true.** An eval suite tests the configuration itself and

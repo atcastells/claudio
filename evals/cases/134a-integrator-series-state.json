@@ -1,0 +1,7 @@
+{
+  "name": "integrator reads and rewrites the series state file named by the brief",
+  "kind": "file_contains",
+  "file": "{root}/agents/integrator.md",
+  "contains": "work/state-<series>.md",
+  "origin": "ASTRA thread T138 2026-11-24: 4 prior artifacts read as state, 93k context before the first edit (integrator-warm-start)"
+}

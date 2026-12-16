@@ -30,6 +30,23 @@ allowed() {
   return 1
 }
 
+# The developer typed "/tests-prune <dir>" in the last 4 hours (hooks/mode.sh):
+# removing or merging assertions in test files under <dir> passes (rule 2 only).
+pruning() {
+  local sid list now t d
+  sid=$(printf '%s' "$payload" | jq -r '.session_id // ""' 2>/dev/null)
+  case "$sid" in ""|*[!A-Za-z0-9_-]*) return 1 ;; esac
+  list="${TMPDIR:-/tmp}"; list="${list%/}/claudio-prune-$sid"
+  [ -f "$list" ] && [ ! -L "$list" ] || return 1
+  now=$(date +%s)
+  while read -r t d; do
+    case "$t" in ""|*[!0-9]*) continue ;; esac
+    [ $((now - t)) -le 14400 ] && [ -n "$d" ] || continue
+    case "$path" in "$d"/*|*/"$d"/*) return 0 ;; esac
+  done < "$list"
+  return 1
+}
+
 block() {
   allowed && exit 0
   printf '%s\n' "BLOCKED by test-guard in $(basename "$path"): $1
@@ -55,7 +72,7 @@ if [ -n "$old" ]; then
     # in new, word for word (leading/trailing spaces aside)
     lines() { printf '%s\n' "$1" | grep -aE -e 'expect\(|assert[A-Za-z_]*!?\(|\bassert\b|should\.|\.toBe|require\.(New|Equal)' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | sort -u; }
     missing=$(comm -23 <(lines "$old") <(lines "$new") | head -n 1)
-    [ -n "$missing" ] && block "removes assertions ($o -> $n)."
+    [ -n "$missing" ] && ! pruning && block "removes assertions ($o -> $n)."
   fi
 fi
 

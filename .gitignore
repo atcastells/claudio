@@ -12,3 +12,6 @@ profiles/*
 
 # Orchestrate mode working artifacts (promoted ones are committed elsewhere)
 .sdlc/*/work/
+
+# Proof saved by the verifier (screenshots, traces, outputs)
+.sdlc/*/evidence/

@@ -1,0 +1,7 @@
+{
+  "name": "repo-setup copies the verify-app template",
+  "kind": "file_contains",
+  "file": "{root}/skills/repo-setup/SKILL.md",
+  "contains": "templates/verify-app/",
+  "origin": "trust-ladder 3.12.0"
+}

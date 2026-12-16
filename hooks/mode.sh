@@ -3,7 +3,10 @@
 # /orchestrate turns Orchestrate on, /orchestrate off turns it off (independent of
 # Spec/Vibe). /orchestrate <dir of .sdlc/<slug>> also records the active chain
 # (lib/chain.sh); /orchestrate allow-test <file> lets agents of this session
-# weaken that test file for 30 minutes (test-guard reads the list). Only a typed
+# weaken that test file for 30 minutes (test-guard reads the list);
+# /tests-prune <module dir> lets them remove or merge assertions of the test
+# files under that directory for 4 hours (a consolidation, see the tests-prune
+# skill). Only a typed
 # prompt reaches this hook, so a model cannot grant itself the exception. UserPromptSubmit toggles the session markers; SessionStart re-injects
 # the notices after compact/resume and clears the markers on startup/clear. Never
 # echoes the prompt. Always exit 0.
@@ -66,11 +69,28 @@ allow_test() {
   emit UserPromptSubmit "Claudio: the developer allows weakening the test file $f for 30 minutes (test-guard lets any agent of this session edit it). Tell the agent that edits it; say in the report what was removed and why."
 }
 
+# prune_module "<module dir>": appends "<epoch> <dir>" to the session's prune
+# list (never through a link)
+prune_module() {
+  local d list
+  read -r d _ <<< "$1"
+  d="${d%/}"
+  list="${marker%/claudio-mode-*}/claudio-prune-$sid"
+  if [ -z "$d" ] || ! printf '%s' "$d" | grep -qE '^[A-Za-z0-9_./~-]+$' || printf '/%s/' "$d" | grep -qF '/../'; then
+    emit UserPromptSubmit "Claudio: /tests-prune needs one module directory (letters, digits, . _ - /). Nothing was allowed."
+    return 0
+  fi
+  [ -L "$list" ] && rm -f "$list"
+  printf '%s %s\n' "$(date +%s)" "$d" >> "$list" 2>/dev/null || return 0
+  emit UserPromptSubmit "Claudio: the developer opened a test prune of $d for 4 hours: test-guard lets agents of this session remove or merge assertions in the test files under it (skips and commented-out tests stay blocked). Follow ~/.claude/skills/tests-prune/SKILL.md: baseline first, and the prune is kept only if the mutation score does not drop."
+}
+
 case "$event" in
   UserPromptSubmit)
     first=$(printf '%s' "$payload" | jq -r '.prompt // "" | split("\n")[0]' 2>/dev/null)
     first="${first#"${first%%[![:space:]]*}"}"
     first="${first%"${first##*[![:space:]]}"}"
+    case "$first" in "/tests-prune "*) prune_module "${first#/tests-prune }"; exit 0 ;; esac
     for cmd in vibe orchestrate; do
       rest="${first#/$cmd}"
       [ "$first" = "/$cmd" ] || [ "${rest# }" != "$rest" ] || continue
@@ -102,7 +122,7 @@ case "$event" in
         [ -e "$omarker" ] && ctx="${ctx:+$ctx }$ORCH_ON"
         [ -n "$ctx" ] && emit SessionStart "$ctx"
         ;;
-      startup|clear) rm -f "$marker" "$omarker" "${marker%/claudio-mode-*}/claudio-allow-$sid" ;;
+      startup|clear) rm -f "$marker" "$omarker" "${marker%/claudio-mode-*}/claudio-allow-$sid" "${marker%/claudio-mode-*}/claudio-prune-$sid" ;;
     esac
     ;;
 esac

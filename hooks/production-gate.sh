@@ -21,6 +21,11 @@ scan=$(printf '%s' "$cmd" | sed -e 's/`production-gate`//g' -e 's/production-gat
 # Does the command reference production as a whole word or name segment?
 printf '%s' "$scan" | grep -qaEi '(^|[^a-z0-9])(prod|production)([^a-z0-9]|$)' || exit 0
 
+# A command that only reads or searches (rg "publish" docs/prod) is not an
+# action, whatever words its pattern holds (lib/cmd.sh).
+. "$(dirname "$0")/lib/cmd.sh"
+cmd_all_read "$scan" && exit 0
+
 # Is it an action, not a read? Reads against prod are still discouraged but not gated here.
 printf '%s' "$scan" | grep -qaEi '\b(deploy|release|publish|apply|push|migrate|rollout|restart|scale|delete|drop|truncate|terraform|helm|kubectl|eas|fastlane)\b' || exit 0
 

@@ -55,7 +55,9 @@ mk a5; echo /s > "$wh/source"; res red 2.6.0 "$now" "$(jq -s '.' <(case_json p1 
 case "$ctx" in *"production-gate.sh — p1: d"*) ;; *) fail a5 "production-gate: $ctx";; esac
 
 # b. green / running recent / other version -> silent
-mk b; res green 2.6.0 "$now" '[]'; run b; [ -z "$out" ] || fail b "green not silent"
+mk b; res green 2.6.0 "$now" '[]'; run b
+case "$ctx" in "Claudio 2.6.0 installed; install verification green (10 cases)."*) ;; *) fail b "first green session does not name the version: $ctx";; esac
+run b; [ -z "$out" ] || fail b "second green session not silent"
 mk b2; res running 2.6.0 "$now" '[]'; run b2; [ -z "$out" ] || fail b2 "running not silent"
 mk b3; res red 2.5.0 "$now" "$(jq -s '.' <(case_json c hook "" d credential-guard.sh))"; run b3; [ -z "$out" ] || fail b3 "older version not silent"
 mk b4; run b4; [ -z "$out" ] || fail b4 "no file not silent"

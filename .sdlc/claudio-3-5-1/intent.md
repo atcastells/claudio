@@ -1,6 +1,6 @@
 # Intent: claudio-3-5-1
 
-- **Originator**: Aaron Castells (developer)
+- **Originator**: Aaron (developer)
 - **Date**: 2026-11-19
 - **Status**: approved by the developer (2026-11-19)
 - **Slug**: claudio-3-5-1

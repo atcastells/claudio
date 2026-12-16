@@ -1,0 +1,6 @@
+# 3.10.1 evals, 2026-11-20T20:41:06Z, in batches on the linked Linux VM
+0*: PASS 10 FAIL 0
+1[0-1]*: PASS 150 FAIL 1 (run.sh EVALS_RESULT_JSON: environment)
+1[2-9]*: PASS 203 FAIL 2 (bash-file-check failure event, evals-on-config-change coalesce: environment); orchestrate T0 case fixed and its 16 orchestrate cases rerun green
+[2-9]*: PASS 125 FAIL 0
+The 3 environment failures fail on 3.9.0 too in this VM. Run bash evals/run.sh on the Mac before ./install.sh.

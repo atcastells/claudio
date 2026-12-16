@@ -2,6 +2,8 @@
 # subagent-report-check: sends a verifier/reviewer/implementer report back when
 # it lacks its header or an IMPORTANT finding lacks its demonstration.
 # Playbook rule: an Important finding carries how to demonstrate the failure.
+# The verifier report also needs 'Evidence: <paths> | none (<why>)': none, n/a
+# or - without a parenthesized, non-empty reason is sent back (other agents: no).
 # Two events. PreToolUse on SubagentHandback checks tool_input.message before
 # the report leaves; it blocks at most once per agent (marker file
 # ${TMPDIR:-/tmp}/claudio-report-<agent_id>; no agent_id, or one not matching [A-Za-z0-9_-]+, = never blocks).
@@ -98,6 +100,18 @@ if [ "$agent" = integrator ]; then
       fi
     fi
   fi
+fi
+if [ "$agent" = verifier ]; then
+  ev=$(printf '%s\n' "$report" | sed -nE 's/^[[:space:]]*Evidence:[[:space:]]*(.*)$/\1/p' | head -n 1 | tr '[:upper:]' '[:lower:]')
+  ev=${ev%"${ev##*[![:space:]]}"}
+  # none / n/a / - are accepted only with a non-empty parenthesized reason
+  case "$ev" in
+    "") evok=false ;;
+    "none"|"n/a"|"-"|"none"[!a-z]*|"n/a"[!a-z]*|"-"[[:space:]]*)
+      if printf '%s' "$ev" | grep -qE '^(none|n/a|-)[[:space:]]*\([^)]*[^[:space:])][^)]*\)$'; then evok=true; else evok=false; fi ;;
+    *) evok=true ;;
+  esac
+  [ "$evok" = true ] || problems+=("no valid 'Evidence: <paths> | none (<why>)' line (paths of the proof saved in .sdlc/<slug>/evidence/, or none with a parenthesized reason)")
 fi
 missing=$(printf '%s\n' "$report" | grep -aF '[IMPORTANT]' | grep -avF 'demonstration:')
 [ -n "$missing" ] && problems+=("[IMPORTANT] without 'demonstration:':

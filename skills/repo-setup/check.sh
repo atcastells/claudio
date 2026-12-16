@@ -109,6 +109,16 @@ elif [ -f composer.json ] && jq -e '.scripts.test' composer.json >/dev/null 2>&1
 elif [ -f pyproject.toml ] || [ -f pytest.ini ]; then ok "test command: pytest"
 else wn "no test command detected (package.json/Makefile/composer.json/pytest)"; fi
 
+# --- App verification ------------------------------------------------------------
+va=.claude/skills/verify-app
+app=false
+[ -f package.json ] && jq -e '.scripts // {} | has("dev") or has("start") or has("serve")' package.json >/dev/null 2>&1 && app=true
+for f in docker-compose.yml docker-compose.yaml compose.yml compose.yaml manage.py artisan pubspec.yaml Procfile; do [ -f "$f" ] && app=true; done
+if [ -f "$va/SKILL.md" ]; then
+  [ -f "$va/feature-map.md" ] && ok "$va: skill and feature map" || wn "$va has no feature-map.md (how to start the app and reach each feature)"
+elif [ "$app" = true ]; then wn "app without $va: the verifier has no way to start it and leave evidence"
+else ok "no app to start detected"; fi
+
 # --- .claude/settings.json with git reserved -----------------------------------
 if [ -f .claude/settings.json ]; then
   if jq -e '.permissions.deny[]? | select(test("git (commit|push)"))' .claude/settings.json >/dev/null 2>&1; then
@@ -146,6 +156,7 @@ if [ -f .gitignore ]; then
   grep -qE '^\.env' .gitignore && ok ".gitignore covers .env*" || ko ".gitignore does not cover .env*"
   grep -qE '\.(keystore|p12|jks)' .gitignore && ok ".gitignore covers keystores/p12" || wn ".gitignore does not mention *.keystore / *.p12"
   grep -qF '.sdlc/*/work/' .gitignore && ok ".gitignore ignores .sdlc/*/work/" || wn ".gitignore does not ignore .sdlc/*/work/ (Orchestrate mode artifacts)"
+  grep -qF '.sdlc/*/evidence/' .gitignore && ok ".gitignore ignores .sdlc/*/evidence/" || wn ".gitignore does not ignore .sdlc/*/evidence/ (screenshots and traces of the verifier)"
 else
   ko ".gitignore does not exist"
 fi

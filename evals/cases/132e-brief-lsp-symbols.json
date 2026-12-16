@@ -1,0 +1,1 @@
+{"name": "brief names LSP before grep for symbols", "kind": "file_contains", "file": "{root}/skills/sdlc/templates/brief.md", "contains": "## Symbols", "origin": "ASTRA transcripts 2026-11-20 (claudio-3-10-1)"}

@@ -125,6 +125,11 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/bash-file-check.sh\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/test-gate.sh\"",
+            "timeout": 10
           }
         ]
       },
@@ -134,6 +139,16 @@
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/subagent-report-check.sh\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/symbol-grep.sh\"",
             "timeout": 5
           }
         ]
@@ -196,6 +211,16 @@
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/workflow-version-check.sh\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/test-budget-notice.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/supervisor-notice.sh\"",
             "timeout": 5
           }
         ]
@@ -279,6 +304,28 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/task-actuals.sh\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/session-stats.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/session-stats.sh\"",
+            "timeout": 5
           }
         ]
       }

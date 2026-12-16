@@ -1,0 +1,7 @@
+{
+  "name": "supervisor stamps last-report, read by supervisor-notice",
+  "kind": "file_contains",
+  "file": "{root}/agents/supervisor.md",
+  "contains": "stats/last-report",
+  "origin": "trust-ladder 3.12.0"
+}

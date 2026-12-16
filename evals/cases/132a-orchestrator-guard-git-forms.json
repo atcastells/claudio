@@ -1,0 +1,1 @@
+{"name": "orchestrator-guard: cd+git, --no-pager, 2>/dev/null, git grep --no-index pass; checkout -b and switch -c ask", "kind": "hook", "script": "evals/scripts/orchestrator-guard-test.sh", "args": ["{root}/hooks", "git-forms"], "expect_exit": 0, "contains": "all passed", "origin": "ASTRA transcripts 2026-11-20 (claudio-3-10-1)"}

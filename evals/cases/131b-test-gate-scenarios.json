@@ -1,0 +1,1 @@
+{"name": "test-gate: rerun with the same tree, whole suite from a subagent, output to no file; warn by default", "kind": "hook", "script": "evals/scripts/test-gate-test.sh", "args": ["{root}/hooks/test-gate.sh"], "expect_exit": 0, "contains": "all passed", "origin": "claudio-3-10-0 (Claudio Stats, 521 sessions: 62% reruns with nothing changed, 52% whole suite)"}

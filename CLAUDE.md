@@ -19,13 +19,14 @@ bash -n hooks/*.sh hooks/lib/*.sh install.sh evals/run.sh scripts/*.sh status-li
 ## Structure
 
 - `global/CLAUDE.md` → `~/.claude/CLAUDE.md`, with the profile's `CLAUDE.md`
-  appended. Budgets: core ≤ 75 lines, installed ≤ 110 (cases 65, 65b).
+  appended. Budgets: core ≤ 80 lines, installed ≤ 116 (cases 65, 65b).
 - `hooks/` (deterministic, exit 2 = block); `hooks/lib/*.sh` are shared;
   `hooks/lib/plan-hint.sh` feeds the plan hints of `status-line.sh`.
 - `README.md` is for non-technical users (case 116a: no jargon above
   `## Technical details`); `docs/install.md` is what their agent follows;
   `docs/technical.md` holds the rest.
-- `skills/{sdlc,intent,repo-setup,rules,workflow-install,vibe,orchestrate}`, `agents/`.
+- `skills/{sdlc,intent,repo-setup,rules,workflow-install,vibe,orchestrate,claudio-stats,tests-prune,raise-correction}`, `agents/`.
+- `hooks/lib/session-stats.{sh,jq}`: per-session statistics (hook `session-stats`, agent `supervisor`).
 - `evals/cases/*.json`, `evals/fixtures/`, `evals/scripts/`. `run.sh` tests the
   root above it: the repo here, `~/.claude` once installed. `file_repo` = path
   in the repo when it differs from the installed one; `repo_only` = skipped

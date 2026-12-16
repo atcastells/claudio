@@ -12,6 +12,13 @@ You answer one lookup question for the session that launched you. **You do
 not edit and you do not judge.** Reviewing a change is the `reviewer`'s job;
 verifying it is the `verifier`'s.
 
+**Symbols: LSP first.** For any name in code (function, type, field, signal),
+the first call is the `LSP` tool: `workspaceSymbol`, then `goToDefinition` or
+`findReferences`; else the repo's `tags` index (`rg '^Name\t' tags`). Names in Rust,
+GDScript and proto: LSP or `tags`, never grep first; grep (the tool or
+`grep`/`rg` in Bash) is for free text, config and logs. The `symbol-grep` hook
+blocks a symbol grep, and blocks the identical one again.
+
 ## What you do
 
 1. A symbol (definition, references, callers): LSP first, or the tags index

@@ -7,16 +7,19 @@
 #     walking up, so a cd into .sdlc/ does not matter), or an existing chain of
 #     another repo (.sdlc/<slug>/ with intent, spec, plan or context.md). The
 #     chain written becomes the session's active chain (lib/chain.sh);
-#   - read-only git (status, diff, log, blame, show, ls-files, ls-tree,
-#     rev-parse, merge-base, cat-file -p/-t/-s/-e, branch in list form), also as git -C <dir>; several of them
+#   - read-only git (status, diff, log, blame, show, grep, ls-files, ls-tree,
+#     rev-parse, merge-base, cat-file -p/-t/-s/-e, branch in list form), also as
+#     git -C <dir>, --no-pager, after "cd <dir> &&" and with 2>/dev/null or 2>&1; several of them
 #     joined by ; && || and piped into head, tail, wc, cut, sort, uniq or grep
 #     (metacharacters inside quotes, as in grep -E "(a|b)", are text);
-#   - git add, commit and push, alone, always answered with permissionDecision "ask";
+#   - git add, commit and push, alone, and git checkout -b / switch -c, always
+#     answered with permissionDecision "ask";
 #   - calibrate.sh and the orchestrate clean.sh, alone;
 #   no substitution, redirection, subshell or background.
 #   - SendMessage: only to continue an agent on its own task (its actuals row);
 #   - Agent: only integrator and scout; a plan row (T1 and up, no letter) is not delegated while the
-#     chain's plan.md is still a draft; T0, pre-plan inspection, passes.
+#     chain's plan.md is still a draft; T0, pre-plan inspection, passes. An integrator whose
+#     prompt (or cited brief) names 3+ other tasks' work/T<n>*.md artifacts and no state-*.md is blocked.
 #   - Read: an integrator artifact (.sdlc/<slug>/work/*.md but its *-brief.md),
 #     review/ output and any file outside .sdlc/ only with limit <= 40 (the
 #     frontmatter and summary, or one cited file:line); the rest of the chain,
@@ -42,14 +45,31 @@ Delegate it to the integrator agent (it edits, runs tests and launches the other
   exit 2
 }
 
-# git_words <cmd>: prints "<verb> <rest>" of a git command, skipping one -C <dir>;
-# returns 1 when it is not git
+# git_words <cmd>: prints "<verb> <rest>" of a git command, skipping -C <dir>,
+# --no-pager and -P before the verb; returns 1 when it is not git
 git_words() {
-  local w1 w2 w3 rest
-  read -r w1 w2 rest <<< "$1"
-  [ "$w1" = git ] || return 1
-  if [ "$w2" = -C ]; then read -r w3 w2 rest <<< "$rest"; [ -n "$w3" ] || return 1; fi
-  printf '%s %s\n' "$w2" "$rest"
+  local w rest more d
+  read -r w rest <<< "$1"
+  [ "$w" = git ] || return 1
+  while :; do
+    read -r w more <<< "$rest"
+    case "$w" in
+      --no-pager|-P) rest="$more" ;;
+      -C) read -r d rest <<< "$more"; [ -n "$d" ] || return 1 ;;
+      *) break ;;
+    esac
+  done
+  [ -n "$rest" ] || return 1
+  printf '%s\n' "$rest"
+}
+
+# plain_main <cmd>: the command without what reads nothing and writes no file:
+# a leading "cd <plain dir> &&" (or ;), and 2>/dev/null, >/dev/null, 2>&1
+plain_main() {
+  printf '%s' "$1" | sed -E \
+    -e 's#^[[:space:]]*cd[[:space:]]+[A-Za-z0-9_./~-]+[[:space:]]*(&&|;)[[:space:]]*##' \
+    -e 's#[[:space:]]+[0-9&]?>>?[[:space:]]*/dev/null##g' \
+    -e 's#[[:space:]]+[0-9]>&[0-9]##g'
 }
 
 # git_read <cmd>: 0 when <cmd> is a read-only git command
@@ -60,6 +80,7 @@ git_read() {
   case " $rest " in *" --ext-diff"*|*" --output"*|*" --textconv"*|*" -o "*) return 1 ;; esac
   case "$verb" in
     status|diff|log|blame|show|ls-files|ls-tree|rev-parse|merge-base) return 0 ;;
+    grep) case " $rest " in *" -O"*|*" --open-files-in-pager"*) return 1 ;; *) return 0 ;; esac ;;
     cat-file) case " $rest " in *" -p "*|*" -t "*|*" -s "*|*" -e "*) return 0 ;; *) return 1 ;; esac ;;
     branch)
       # List form only: a bare name would create a branch
@@ -228,6 +249,21 @@ Give the task to the integrator: it launches implementer, verifier and reviewer 
     slug="${tag% *}"; task="${tag#* }"
     [ "$task" = T0 ] && exit 0
     chain=$(chain_dir "$cwd" "$slug" "$sid") || exit 0
+    if [ "$st_" = integrator ]; then
+      txt=$(printf '%s' "$payload" | jq -r '.tool_input.prompt // ""' 2>/dev/null)
+      bf=$(printf '%s' "$txt" | grep -oE 'work/T[0-9]+[a-z]?-brief\.md' | head -n 1)
+      [ -n "$bf" ] && [ -f "$chain/$bf" ] && txt="$txt
+$(head -c 200000 "$chain/$bf")"
+      case "$txt" in *state-*.md*) ;; *)
+        prior=$(printf '%s\n' "$txt" | grep -oE 'work/T[0-9]+[a-z]?(-[A-Za-z0-9_-]+)?\.md' | grep -vE -e '-brief\.md$' \
+          | sed -E 's#^work/(T[0-9]+).*#\1#' | grep -vx "$task" | sort -u | tr '\n' ' ')
+        set -- $prior
+        if [ "$#" -ge 3 ]; then
+          printf '%s\n' "BLOCKED by orchestrator-guard: $task cites $# prior artifacts ($*). A series of tasks shares one state file: have the previous integrator write .sdlc/$slug/work/state-<series>.md (<= 40 lines: switches, commands, starting figures, rules in force, open defects) and name it in the brief with a \`state:\` line instead of the artifacts." >&2
+          exit 2
+        fi ;;
+      esac
+    fi
     [ -f "$chain/plan.md" ] || exit 0
     st=$(grep -m 1 -E '^- \*\*Status\*\*:' "$chain/plan.md" 2>/dev/null)
     case "$st" in *APPROVED*|*approved*) exit 0 ;; esac
@@ -260,6 +296,7 @@ Give the task to the integrator: it launches implementer, verifier and reviewer 
     exit 0
     ;;
   Bash)
+    cmd=$(plain_main "$cmd")
     # A $ that closes a quoted regex ("\.png$") or stands alone expands nothing
     mcmd=$(mask "$cmd")
     bare=$(printf '%s' "$mcmd" | sed -E 's/\$(["'"'"' |]|$)/\1/g')
@@ -279,7 +316,7 @@ Give the task to the integrator: it launches implementer, verifier and reviewer 
     gw=$(git_words "$cmd") || block "run commands, explore or run tests"
     verb="${gw%% *}"
     case "$verb" in
-      status|diff|log|blame|show|ls-files|ls-tree|rev-parse|merge-base|cat-file|branch)
+      status|diff|log|blame|show|ls-files|ls-tree|rev-parse|merge-base|cat-file|branch|grep)
         git_read "$cmd" && exit 0
         block "run git $verb in that form (read-only git only; git branch only lists)" ;;
       add|commit|push)
@@ -288,6 +325,15 @@ Give the task to the integrator: it launches implementer, verifier and reviewer 
         jq -n --arg r "Orchestrate mode: git $verb from the main session needs the developer's confirmation." \
           '{hookSpecificOutput:{hookEventName:"PreToolUse", permissionDecision:"ask", permissionDecisionReason:$r}}'
         exit 0 ;;
+      checkout|switch)
+        # Creating the task's branch is the developer's call, not a block
+        case " ${gw#* } " in
+          *" -b "*|*" -B "*|*" -c "*|*" -C "*|*" --create "*)
+            jq -n --arg r "Orchestrate mode: creating a branch from the main session needs the developer's confirmation." \
+              '{hookSpecificOutput:{hookEventName:"PreToolUse", permissionDecision:"ask", permissionDecisionReason:$r}}'
+            exit 0 ;;
+        esac
+        block "run git $verb (only creating a branch, with -b or -c, and the developer confirms)" ;;
       *) block "run git $verb" ;;
     esac
     ;;

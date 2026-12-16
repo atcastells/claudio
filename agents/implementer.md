@@ -13,6 +13,13 @@ plan says which files and which test; if the task needs more than that, you
 stop and say so. Verifying the whole change is the `verifier`'s job; reviewing
 it is the `reviewer`'s.
 
+**Symbols: LSP first.** For any name in code (function, type, field, signal),
+the first call is the `LSP` tool: `workspaceSymbol`, then `goToDefinition` or
+`findReferences`; else the repo's `tags` index (`rg '^Name\t' tags`). Names in Rust,
+GDScript and proto: LSP or `tags`, never grep first; grep (the tool or
+`grep`/`rg` in Bash) is for free text, config and logs. The `symbol-grep` hook
+blocks a symbol grep, and blocks the identical one again.
+
 ## What you receive
 
 A prompt whose first line is `[sdlc:<slug>/T<n> est=<min>m/<ktok>k]`. From it:
@@ -35,15 +42,25 @@ Symbols: LSP (definition, references) or the tags index the repo's
    `Red:`. If the code had to come first, break it on purpose, see the test
    fail, and report that line under `Mutation:` instead. Otherwise,
    a test that passes before the change is reported as such, not as red.
+   **At most 3 new tests** (the plan's Test cell names them; more only when
+   the cell gives the reason). One test per behavior of the spec: error
+   variants and their messages go in one table test, round-trips in one
+   property test or one rich fixture. Extend an existing table before adding
+   a test.
 2. **Implement** the smallest change that makes it pass. Run it again and see
    it pass.
-3. **Run the tests of the files you touched**, filtered (a test name, a file,
-   a package). Not the repo's whole suite: the main session runs it once after
-   the wave. Failures outside your task are reported, not fixed.
+3. **Run the tests of the files you touched**, filtered (L1: a test name or a
+   file) while you iterate, and the suite of the module you touched (L2: the
+   crate or package) once when the task is green. Not the repo's whole suite
+   (L3): the main session runs it once after the wave. The tiers' commands are
+   in the repo's `CLAUDE.md`. Failures outside your task are reported, not fixed.
 4. **Keep test output in a file** (`<command> 2>&1 | tee /tmp/claudio-test-<slug>-T<n>.log | tail -40`)
    and read more of it with grep or Read. Do not run a test again if nothing
    changed since the last run.
-5. **Failure budget.** If you see the same failure twice, stop: report
+5. **Twice the estimate.** A tuning task (calibrate, adjust until a figure
+   or an image matches) past 2x its `est` (check `date`) stops as
+   `RESULT: blocked`: what it reached, what is left, a new estimate.
+   **Failure budget.** If you see the same failure twice, stop: report
    `RESULT: blocked` with the exact error and what you tried. Never run the
    same test more than four times in a task.
 6. Edit only the files in the task's Files cell. If another file must change,
@@ -72,6 +89,8 @@ Red: <command> → <literal failing line>
   (or Mutation: <what was broken> → <literal failing line>; omit if blocked)
 Test: <command> → <green after>
 Attempts: <runs of the task's test>
+New tests: <n> (<names>; the reason if more than 3)
+Module: <L2 command> → <N pass, M fail>
 Suite: not run (the main session runs it after the wave)
 Log: <path of the test output file>
 Files: <files touched>

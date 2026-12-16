@@ -1,0 +1,9 @@
+{
+  "name": "check.sh: app without verify-app or feature map, evidence not ignored",
+  "kind": "hook",
+  "script": "evals/scripts/repo-setup-verify-app-test.sh",
+  "args": ["{root}/skills/repo-setup/check.sh"],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "trust-ladder 3.12.0"
+}

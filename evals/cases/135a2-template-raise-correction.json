@@ -1,0 +1,7 @@
+{
+  "name": "CLAUDE.md template: prose only when no stronger layer works",
+  "kind": "file_contains",
+  "file": "{root}/skills/repo-setup/templates/CLAUDE.md",
+  "contains": "it goes here only if none can",
+  "origin": "trust-ladder 3.12.0"
+}

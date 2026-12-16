@@ -1,0 +1,7 @@
+{
+  "name": "supervisor proposes the strongest layer that can stop it",
+  "kind": "file_contains",
+  "file": "{root}/agents/supervisor.md",
+  "contains": "Propose the strongest layer that can stop it",
+  "origin": "trust-ladder 3.12.0"
+}

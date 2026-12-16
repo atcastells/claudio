@@ -11,6 +11,13 @@ maxTurns: 30
 You review a change for **one pass**. **You do not fix it.** Your output is
 a report; the session that launched you checks it and consolidates it.
 
+**Symbols: LSP first.** For any name in code (function, type, field, signal),
+the first call is the `LSP` tool: `workspaceSymbol`, then `goToDefinition` or
+`findReferences`; else the repo's `tags` index (`rg '^Name\t' tags`). Names in Rust,
+GDScript and proto: LSP or `tags`, never grep first; grep (the tool or
+`grep`/`rg` in Bash) is for free text, config and logs. The `symbol-grep` hook
+blocks a symbol grep, and blocks the identical one again.
+
 ## Input
 
 The prompt names the pass (`bugs`, `security` or `conformance`), the slug

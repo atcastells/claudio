@@ -4,6 +4,7 @@
 #   usage: orchestrator-guard-test.sh <hooks-dir> <case>
 #   cases: main-edit sub-edit sdlc-write git-read no-marker cross-chain git-write shared-edit
 #          git-read-more git-chain draft-plan read-limit read-image agent-type quoted-meta send-message
+#          git-forms series-state
 set -uo pipefail
 hooks="$1"; c="$2"
 tmp=$(mktemp -d)
@@ -73,6 +74,22 @@ case "$c" in
     mkdir -p "$repo/src/deep"
     run 0 "cwd in a subdirectory" "$(p Write "{\"file_path\":\"$repo/.sdlc/demo/context.md\"}" "" "$repo/src/deep")"
     run 2 "nested .sdlc in a chain" "$(p Write "{\"file_path\":\"$repo/.sdlc/demo/x/.sdlc/y/plan.md\"}")"
+    ;;
+  git-forms)
+    run 0 "cd then git status" "$(p Bash '{"command":"cd /r/astra && git status --short"}')"
+    run 0 "git --no-pager log" "$(p Bash '{"command":"git --no-pager log --oneline -5"}')"
+    run 0 "git log 2>/dev/null" "$(p Bash '{"command":"git log --oneline -5 2>/dev/null"}')"
+    run 0 "git status 2>&1 | head" "$(p Bash '{"command":"git status 2>&1 | head -20"}')"
+    run 0 "git grep --no-index" "$(p Bash '{"command":"git grep --no-index -n \"fn restore\" crates"}')"
+    run 2 "git grep -O" "$(p Bash '{"command":"git grep -Ovim restore"}')"
+    run 2 "git log to a file" "$(p Bash '{"command":"git log 2>/tmp/x"}')"
+    run 2 "cd then npm test" "$(p Bash '{"command":"cd /r && npm test"}')"
+    run 2 "cd with substitution" "$(p Bash '{"command":"cd $(id) && git status"}')"
+    run 2 "git checkout file" "$(p Bash '{"command":"git checkout -- src/a.rs"}')"
+    for c2 in "git checkout -b feat/t3" "git switch -c feat/t3" "cd /r && git -C /r checkout -b feat/t3"; do
+      o=$(p Bash "$(jq -nc --arg c "$c2" '{command:$c}')" | bash "$hooks/orchestrator-guard.sh" 2>/dev/null)
+      [ "$(printf '%s' "$o" | jq -r '.hookSpecificOutput.permissionDecision' 2>/dev/null)" = ask ] || fail "$c2 does not ask the developer: $o"
+    done
     ;;
   git-write)
     run 0 "git -C status" "$(p Bash '{"command":"git -C /elsewhere status --short"}')"
@@ -148,12 +165,25 @@ case "$c" in
     run 0 "T1 with an approved plan" "$(a '[sdlc:demo/T1 est=12m/2500k] baseline')"
     run 0 "unknown slug" "$(a '[sdlc:nope/T3 est=1m/100k] x')"
     ;;
+  series-state)
+    mkdir -p "$repo/.sdlc/demo/work"
+    printf '%s\n' '# Plan' '- **Status**: APPROVED BY ENGINEER' > "$repo/.sdlc/demo/plan.md"
+    printf '%s\n' 'see work/T5.md, work/T6-result.md and work/T7-result.md' > "$repo/.sdlc/demo/work/T8-brief.md"
+    s() { p Agent "$(jq -nc --arg t "$2" --arg k "$1" '{subagent_type:$k, prompt:$t}')"; }
+    run 2 "three prior artifacts" "$(s integrator '[sdlc:demo/T9 est=5m/700k] prior: work/T7-result.md, work/T6-result.md, work/T5.md')"
+    run 0 "two prior artifacts" "$(s integrator '[sdlc:demo/T9 est=5m/700k] work/T7-result.md and work/T6-result.md')"
+    run 0 "three plus a state file" "$(s integrator '[sdlc:demo/T9 est=5m/700k] work/T7-result.md work/T6-result.md work/T5.md
+state: .sdlc/demo/work/state-stepb.md')"
+    run 0 "T0 with four" "$(s integrator '[sdlc:demo/T0 est=5m/700k] work/T1.md work/T2.md work/T3.md work/T4.md')"
+    run 2 "three in the cited brief" "$(s integrator '[sdlc:demo/T8 est=5m/700k] brief: .sdlc/demo/work/T8-brief.md')"
+    run 0 "scout with three" "$(s scout '[sdlc:demo/T9 est=5m/700k] work/T7-result.md work/T6-result.md work/T5.md')"
+    ;;
   read-limit)
     w="$repo/.sdlc/demo/work"
     run 2 "whole T0 artifact" "$(p Read "{\"file_path\":\"$w/T0-inspection.md\"}")"
-    run 2 "artifact with limit 200" "$(p Read "{\"file_path\":\"$w/T0-inspection.md\",\"limit\":200}")"
-    run 0 "artifact with limit 40" "$(p Read "{\"file_path\":\"$w/T0-inspection.md\",\"limit\":40}")"
-    run 0 "cited line with offset" "$(p Read "{\"file_path\":\"$w/T3.md\",\"offset\":120,\"limit\":10}")"
+    run 2 "artifact with limit 200" "$(p Read "$(jq -nc --arg f "$w/T0-inspection.md" '{file_path:$f, limit:200}')")"
+    run 0 "artifact with limit 40" "$(p Read "$(jq -nc --arg f "$w/T0-inspection.md" '{file_path:$f, limit:40}')")"
+    run 0 "cited line with offset" "$(p Read "$(jq -nc --arg f "$w/T3.md" '{file_path:$f, offset:120, limit:10}')")"
     run 0 "own brief whole" "$(p Read "{\"file_path\":\"$w/T1-brief.md\"}")"
     run 2 "review log whole" "$(p Read "{\"file_path\":\"$repo/.sdlc/demo/review/T1-diff.log\"}")"
     run 0 "spec whole" "$(p Read "{\"file_path\":\"$repo/.sdlc/demo/spec.md\"}")"
@@ -201,7 +231,7 @@ case "$c" in
     run 0 "no marker Edit" "$(p Edit "{\"file_path\":\"$repo/src/a.ts\"}")"
     run 0 "no marker Bash" "$(p Bash '{"command":"cargo test"}')"
     : > "$tmp/claudio-orch-s1"
-    run 0 "Read with a limit is not blocked" "$(p Read "{\"file_path\":\"$repo/src/a.ts\",\"limit\":40}")"
+    run 0 "Read with a limit is not blocked" "$(p Read "$(jq -nc --arg f "$repo/src/a.ts" '{file_path:$f, limit:40}')")"
     run 0 "bad session id" "$(jq -nc --arg cwd "$repo" '{session_id:"../x", cwd:$cwd, tool_name:"Edit", tool_input:{file_path:"src/a.ts"}}')"
     ;;
 esac

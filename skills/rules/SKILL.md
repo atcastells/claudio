@@ -86,6 +86,8 @@ the full text and asks for confirmation before
 - Global and repo rules do not override each other: if they contradict,
   Claude may follow either. On add, if `list` shows a rule in the other scope
   on the same topic, point it out.
+- A rule is prose: Claude can miss it. If the text corrects a mistake that
+  came back in this repo, offer `/raise-correction` before step 6; the user decides.
 - Rules do not reach cloud sessions or Projects threads.
 - The organization profile, the repo's `CLAUDE.md`, `CLAUDE.local.md` and any
   rule outside `personal/` are not this skill's: say where they live and that

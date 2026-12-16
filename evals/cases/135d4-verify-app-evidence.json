@@ -1,0 +1,7 @@
+{
+  "name": "verify-app template saves the proof as evidence",
+  "kind": "file_contains",
+  "file": "{root}/skills/repo-setup/templates/verify-app/SKILL.md",
+  "contains": ".sdlc/<slug>/evidence/",
+  "origin": "trust-ladder 3.12.0"
+}

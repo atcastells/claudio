@@ -1,0 +1,9 @@
+# 3.10.0 evals, 2026-11-20T10:22:01Z, run in batches on the linked Linux VM
+PASS: 147   FAIL: 1   (repo: /sessions/rcw-017b6e5hdhpradswtdyqkgm4/mnt/claude-sdlc)
+  - run.sh: EVALS_RESULT_JSON writes the result file
+PASS: 195   FAIL: 2   (repo: /sessions/rcw-017b6e5hdhpradswtdyqkgm4/mnt/claude-sdlc)
+  - bash-file-check: a failed Bash command is checked too; marker symlink not followed; hostile names printed sanitized; newline id rejected
+  - evals-on-config-change: concurrent invocations coalesce into one pending re-run, stale locks are taken over, symlinked locks are refused
+PASS: 125   FAIL: 0   (repo: /sessions/rcw-017b6e5hdhpradswtdyqkgm4/mnt/claude-sdlc)
+0*: PASS: 10 FAIL: 0
+The 3 failures also fail on 3.9.0 (db00b84) in this VM (TMPDIR under HOME, locks): environment, not this change. Run bash evals/run.sh on the Mac before ./install.sh.

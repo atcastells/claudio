@@ -1,0 +1,1 @@
+{"name": "implementer: at most 3 new tests per task, reported", "kind": "file_contains", "file": "{root}/agents/implementer.md", "contains": "New tests: <n>", "origin": "claudio-3-10-0"}

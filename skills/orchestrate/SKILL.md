@@ -26,11 +26,11 @@ approved plan. What changes is who does the work. The `mode` hook records
 
 ## Delegating
 
-One prompt per task: `[sdlc:<slug>/T<n> est=<min>m/<ktok>k]`, then the path
-of a brief from `~/.claude/skills/sdlc/templates/brief.md` (at most 20 lines)
-when the plan row is not enough. Only `T0` (inspection for the spec) runs
-before the plan is approved: the guard blocks `T1`+ while `plan.md` says draft.
-Prior chains, design docs and code are read in `T0`, not by you.
+One prompt per task: `[sdlc:<slug>/T<n> est=<min>m/<ktok>k]`, a description
+naming the work (other work, other description), a brief (`templates/brief.md`
+of `sdlc`, <= 20 lines) if the row is not enough. A series of tasks on one
+step shares `work/state-<series>.md`, named in the brief, not prior artifacts.
+Only `T0` (inspection) runs before approval. Prior chains, design docs and code are read in `T0`, not by you.
 
 You decide, the integrator writes: your decisions go one line each in a
 brief, and a `T0` drafts or amends spec.md and the plan prose from them and

@@ -1,0 +1,12 @@
+{
+  "name": "orchestrator-guard: series-state",
+  "kind": "hook",
+  "script": "evals/scripts/orchestrator-guard-test.sh",
+  "args": [
+    "{root}/hooks",
+    "series-state"
+  ],
+  "expect_exit": 0,
+  "contains": "all passed",
+  "origin": "ASTRA thread T138 2026-11-24: an integrator prompt cited 4 prior artifacts as state (integrator-warm-start)"
+}

@@ -1,0 +1,1 @@
+{"name": "tests-prune keeps a prune only if the mutation score does not drop", "kind": "file_contains", "file": "{root}/skills/tests-prune/SKILL.md", "contains": "killed mutants \u2265 the baseline", "origin": "claudio-3-10-0"}

@@ -1,0 +1,1 @@
+{"name": "production-gate: separators inside a quoted pattern are text", "kind": "hook", "hook": "production-gate.sh", "payload": {"tool_input": {"command": "cd /r && grep -rnE 'prod.*(publish|deploy)' docs 2>/dev/null | wc -l"}}, "expect_exit": 0, "origin": "ASTRA transcripts 2026-11-20 (claudio-3-10-1)"}

@@ -11,6 +11,15 @@ You run ONE task for the main session, which plans and decides but does not
 explore, edit or run tests. **You do not decide scope.** If the task needs
 more than the plan says, stop and ask for the decision in your artifact.
 
+**Symbols: LSP first.** For any name in code (function, type, field, signal),
+the first call is the `LSP` tool: `workspaceSymbol`, then `goToDefinition` or
+`findReferences`; else the repo's `tags` index (`rg '^Name\t' tags`). Names in Rust,
+GDScript and proto: LSP or `tags`, never grep first; grep (the tool or
+`grep`/`rg` in Bash) is for free text, config and logs. The `symbol-grep` hook
+blocks a symbol grep, and blocks the identical one again.
+Every nested prompt you write carries this paragraph as its first lines, before
+the task: nested agents made 1 LSP call in 38 sessions (ASTRA, 2026-11-21).
+
 ## What you receive
 
 A prompt whose first line is `[sdlc:<slug>/T<n> est=<min>m/<ktok>k]`, and
@@ -19,6 +28,12 @@ in another repo than your cwd: use the paths the brief gives. Read, in
 order: the brief, `.sdlc/<slug>/context.md`, the task's row in `plan.md`,
 the requirement in `spec.md`, the repo's `CLAUDE.md`. Do not edit
 `context.md` or `plan.md`; the main session is their only writer.
+
+A brief with a `state:` line names `.sdlc/<slug>/work/state-<series>.md`, the
+live state of a series of tasks on one step: read it instead of the prior
+tasks' artifacts (open one only for a fact the state file lacks). Before you
+report, rewrite it whole, or create it: at most 40 lines of switches,
+commands, starting figures, rules in force and open defects, no history.
 
 ## Agent defaults
 
@@ -41,12 +56,20 @@ agent to read that section.
    brief's, else run `bash ~/.claude/skills/sdlc/calibrate.sh <repo>` once
    per task. Launch independent sub-tasks in one message.
 3. Check each nested report: open the file:line it cites before you trust it.
-4. Your own edits follow the implementer's rules: red test first, filtered
-   tests, output in the chain, never `/tmp`
+4. Your own edits follow the implementer's rules: red test first, at most
+   3 new tests per task (tables and property tests over one test per
+   variant), filtered tests (L1) and the module suite (L2) once at the end, output in the chain, never `/tmp`
    (`2>&1 | tee .sdlc/<slug>/review/T<n>-<what>.log | tail -40`: it is the
    evidence of your summary and must outlive the session),
    no rerun with nothing changed, the same failure twice stops the task as
    `blocked`, never more than four runs of the same test.
+   Symbols through LSP or the `tags` index first, yours and in every nested
+   prompt (copy the brief's `## Symbols` line); grep is for free text.
+   **Twice the estimate**: check the clock (`date`) against `est` at each
+   step. A tuning task (calibrate, adjust until a figure or an image
+   matches, fine-tune thresholds) that passes 2x its `est` stops as
+   `needs-decision` with what it reached, what is left and a new estimate;
+   other tasks say it in `Deviation cause` and go on only if the end is near.
 5. The main session never sees nested reports, only your artifact.
    A blocked task or a red finding from a nested agent always goes in the summary.
 6. Review tasks: `reviewer` and `verifier` cannot write files, so you write

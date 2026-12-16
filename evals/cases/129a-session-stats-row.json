@@ -1,0 +1,1 @@
+{"name":"session-stats: one metadata-only row per session, upsert, silent hook","kind":"hook","script":"evals/scripts/session-stats-test.sh","args":["{root}/hooks"],"expect_exit":0,"contains":"all passed"}
